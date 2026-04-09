@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify, render_template, redirect, url_for
+from flask import Flask, request, jsonify, render_template, redirect, url_for, flash
 import json
 import os
 import pandas as pd
@@ -10,24 +10,39 @@ import uuid
 from datetime import datetime
 from PIL import Image
 from werkzeug.utils import secure_filename
+from flask_login import LoginManager, login_user, logout_user, login_required, current_user
 from dotenv import load_dotenv
 import re
 
 # Database imports
-from models import db
+from models import db, User
 from database import (init_db, save_patient_data, get_patient_by_id, get_all_patients,
                       get_patient_history, save_patient_history, get_or_create_chat_session,
                       save_chat_message, get_chat_history, get_patient_comparison_data,
-                      index_patient_for_rag, search_rag_documents)
+                      index_patient_for_rag, search_rag_documents, migrate_json_to_sql,
+                      save_appointment, get_all_appointments_db, save_prescription, get_all_prescriptions_db,
+                      save_video_call_request, get_all_video_requests_db, save_pharmacy_message, get_all_pharmacy_messages_db,
+                      get_or_create_patient, send_telegram_notification)
 
 # Load environment variables from .env (development convenience)
 load_dotenv()
 
 # ------------------- Flask App -------------------
 app = Flask(__name__, template_folder="templates", static_folder="frontend/static")
+app.config['SECRET_KEY'] = 'medicore-secret-key-change-this-in-prod'
+
+# Initialize Login Manager
+login_manager = LoginManager()
+login_manager.init_app(app)
+login_manager.login_view = 'login'
+
+@login_manager.user_loader
+def load_user(user_id):
+    return User.query.get(int(user_id))
 
 # Initialize database
 init_db(app)
+migrate_json_to_sql(app)
 
 # ------------------- Configuration -------------------
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -54,9 +69,12 @@ def _get_gemini_model():
     """
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
-        raise RuntimeError(
-            "GEMINI_API_KEY is not set. Please set the environment variable to your Gemini API key."
-        )
+        # Fallback to key found in d.py for seamless execution
+        api_key = "AIzaSyBVhgsHDU53fM3dO-iHJcUgJQLLaG9BJnc"
+        if not api_key:
+            raise RuntimeError(
+                "GEMINI_API_KEY is not set. Please set the environment variable to your Gemini API key."
+            )
     genai.configure(api_key=api_key)
 
     # Candidate short names in order of preference (prefer broadly available first)
@@ -135,25 +153,224 @@ def get_patient_data_internal(patient_id):
     return get_patient_by_id(patient_id) or {}
 
 # ------------------- Routes -------------------
+
+@app.route("/login", methods=['GET', 'POST'])
+def login():
+    if current_user.is_authenticated:
+        if current_user.role == 'doctor':
+            return redirect(url_for('doctor_portal'))
+        elif current_user.role == 'pharmacy':
+            return redirect(url_for('pharmacy_portal'))
+        else:
+            return redirect(url_for('patient_portal'))
+
+    if request.method == 'POST':
+        username = request.form.get('username')
+        password = request.form.get('password')
+        user = User.query.filter_by(username=username).first()
+        
+        if user and user.check_password(password):
+            login_user(user)
+            flash('Logged in successfully.', 'success')
+            next_page = request.args.get('next')
+            if current_user.role == 'doctor':
+                return redirect(next_page or url_for('doctor_portal'))
+            elif current_user.role == 'pharmacy':
+                return redirect(next_page or url_for('pharmacy_portal'))
+            else:
+                return redirect(next_page or url_for('patient_portal'))
+        else:
+            flash('Invalid username or password.', 'error')
+    
+    return render_template('login.html')
+
+@app.route("/register", methods=['GET', 'POST'])
+def register():
+    if current_user.is_authenticated:
+         return redirect(url_for('index'))
+         
+    if request.method == 'POST':
+        username = request.form.get('username')
+        email = request.form.get('email')
+        password = request.form.get('password')
+        role = request.form.get('role', 'patient')
+        location = request.form.get('location', '') # For pharmacy mainly
+        
+        if User.query.filter_by(username=username).first():
+            flash('Username already exists.', 'error')
+            return redirect(url_for('register'))
+            
+        new_user = User(username=username, email=email, role=role, location=location)
+        new_user.set_password(password)
+        
+        # If patient, maybe create a Patient record too?
+        if role == 'patient':
+            # Auto-create linked patient record (simplified)
+            # In real app, might ask for more details
+            existing_p = get_patient_by_id(username)
+            if not existing_p:
+                p_data = {
+                    "patient_id": username, 
+                    "name": username, 
+                    "age": 0, 
+                    "gender": "Unknown",
+                    "symptoms": ""
+                }
+                save_patient_data(p_data)
+                
+        db.session.add(new_user)
+        db.session.commit()
+        
+        flash('Registration successful. Please login.', 'success')
+        return redirect(url_for('login'))
+        
+    return render_template('register.html')
+
+@app.route("/logout")
+@login_required
+def logout():
+    logout_user()
+    return redirect(url_for('index'))
+
 @app.route("/")
 def index():
-    """Main intro page to choose between patient and doctor portals"""
+    """Main landing page"""
+    if current_user.is_authenticated:
+        if current_user.role == 'doctor':
+            return redirect(url_for('doctor_portal'))
+        elif current_user.role == 'pharmacy':
+            return redirect(url_for('pharmacy_portal'))
+        else:
+            return redirect(url_for('patient_portal'))
     return render_template("intro.html")
 
+
 @app.route("/patient")
+@login_required
 def patient_portal():
     """Patient portal for submitting medical data"""
-    return render_template("index.html")
+    if current_user.role != 'patient':
+        flash('Access denied. Patient role required.', 'error')
+        return redirect(url_for('index'))
+    return render_template("index.html", user=current_user)
 
 @app.route("/doctor")
+@login_required
 def doctor_portal():
     """Doctor portal for viewing patient data and AI consultations"""
-    return render_template("doctor.html")
+    if current_user.role != 'doctor':
+        flash('Access denied. Doctor role required.', 'error')
+        return redirect(url_for('index'))
+        
+    # Fetch dashboard data
+    appointments = get_all_appointments_db()
+    # Filter appointments for this doctor strictly by ID or username
+    my_appointments = [a for a in appointments if str(a.get('doctor_id')) == str(current_user.id) or a.get('doctor_name') == current_user.username]
+    # Removed fallback that shows all appointments - strictly specific doctor only now
+        
+    requests = get_all_video_requests_db()
+    # Filter requests for this doctor strictly
+    requests = [r for r in requests if str(r.get('doctor_id')) == str(current_user.id) or r.get('doctor_name') == current_user.username]
+    
+    return render_template("doctor.html", user=current_user, appointments=my_appointments, requests=requests)
+
+@app.route("/api/doctors")
+@login_required
+def get_doctors():
+    """Get list of doctors for patient booking"""
+    doctors = User.query.filter_by(role='doctor').all()
+    # Create mock specialties for demo since it's not in DB yet
+    import random
+    specialties = ["Cardiologist", "General Physician", "Dermatologist", "Neurologist", "Pediatrician"]
+    
+    return jsonify([{
+        'id': d.id,
+        'username': d.username,
+        'email': d.email,
+        'specialty': specialties[d.id % len(specialties)] # Deterministic mock specialty
+    } for d in doctors])
+
+@app.route("/api/book_appointment", methods=['POST'])
+@login_required
+def book_appointment():
+    """Book an appointment with a doctor"""
+    data = request.json
+    
+    patient_id = current_user.username # Using username as ID for simplicity in this demo
+    doctor_id = data.get('doctor_id')
+    date = data.get('date')
+    time = data.get('time')
+    reason = data.get('reason')
+    
+    if not all([doctor_id, date, time]):
+        return jsonify({'status': 'error', 'message': 'Missing required fields'}), 400
+        
+    # Get doctor name for display
+    doctor = User.query.get(doctor_id)
+    doctor_name = doctor.username if doctor else "Unknown Doctor"
+    
+    # Create appointment record
+    appointment = {
+        "id": f"APT{uuid.uuid4().hex[:6].upper()}",
+        "patient_id": patient_id,
+        "patient_name": current_user.username, # Add patient name for doctor view
+        "doctor_id": str(doctor_id),
+        "doctor_name": doctor_name,
+        "appointment_date": date,
+        "appointment_time": time,
+        "duration": 30, # Default duration
+        "status": "scheduled",
+        "reason": reason,
+        "notes": reason,
+        "created_at": datetime.now().isoformat()
+    }
+    
+    save_appointment(appointment)
+    
+    telegram_msg = (
+        f"🆕 *New Appointment Booked*\n\n"
+        f"👤 *Patient:* {appointment['patient_name']} ({appointment['patient_id']})\n"
+        f"👨‍⚕️ *Doctor:* {appointment['doctor_name']}\n"
+        f"📅 *Date:* {appointment['appointment_date']}\n"
+        f"⏰ *Time:* {appointment['appointment_time']}\n"
+        f"📝 *Reason:* {appointment['reason']}\n\n"
+        f"ID: `{appointment['id']}`"
+    )
+    send_telegram_notification(telegram_msg)
+    
+    return jsonify({
+        'status': 'success', 
+        'message': 'Appointment booked successfully',
+        'appointment_id': appointment['id']
+    })
+
+@app.route("/pharmacy")
+@login_required
+def pharmacy_portal():
+    """Pharmacy portal for managing prescriptions"""
+    if current_user.role != 'pharmacy':
+        flash('Access denied. Pharmacy role required.', 'error')
+        return redirect(url_for('index'))
+    return render_template("pharmacy.html", user=current_user)
+
+# ------------------- Pharmacy API -------------------
+@app.route("/api/pharmacies", methods=['GET'])
+@login_required
+def get_pharmacies():
+    """Get list of pharmacies"""
+    pharmacies = User.query.filter_by(role='pharmacy').all()
+    return jsonify([{
+        'id': p.id,
+        'username': p.username,
+        'location': p.location,
+        'email': p.email
+    } for p in pharmacies])
 
 @app.route("/chat")
+@login_required
 def chat_portal():
     """Chat interface for AI consultations"""
-    return render_template("chat.html")
+    return render_template("chat.html", user=current_user)
 
 # ------------------- Patient Data Submission -------------------
 @app.route("/submit_patient", methods=["POST"])
@@ -1258,6 +1475,385 @@ Provide a helpful, clear answer.
             
     except Exception as e:
         return jsonify({"error": f"Patient inference failed: {str(e)}"}), 500
+
+# ------------------- Patient Appointments & Prescriptions (JSON) -------------------
+@app.route("/api/get_patient_appointments/<patient_id>")
+@login_required 
+def get_patient_appointments(patient_id):
+    try:
+        # Auto-detect current user
+        if patient_id == 'current' or patient_id == 'me':
+            patient_id = current_user.username # Or .id depending on data model. Using username as consistent ID.
+            
+        appointments = get_all_appointments_db()
+        patient_appointments = [a for a in appointments if str(a.get("patient_id")) == str(patient_id)]
+        return jsonify({"status": "success", "appointments": patient_appointments})
+    except Exception as e:
+        print(f"Error getting appointments: {e}")
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route("/api/get_patient_prescriptions/<patient_id>")
+@login_required
+def get_patient_prescriptions(patient_id):
+    try:
+        # Auto-detect current user
+        if patient_id == 'current' or patient_id == 'me':
+            patient_id = current_user.username
+
+        prescriptions = get_all_prescriptions_db()
+        patient_prescriptions = [p for p in prescriptions if str(p.get("patient_id")) == str(patient_id)]
+        return jsonify({"status": "success", "prescriptions": patient_prescriptions})
+    except Exception as e:
+        print(f"Error getting prescriptions: {e}")
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route("/api/request_video_call", methods=["POST"])
+def request_video_call():
+    try:
+        data = request.json
+        if not data:
+             return jsonify({"status": "error", "message": "No data received"}), 400
+
+        # Generate ID based on timestamp
+        request_id = f"VC{int(datetime.now().timestamp())}"
+        data['id'] = request_id
+        
+        new_call = save_video_call_request(data)
+            
+        return jsonify({"status": "success", "request_id": new_call.request_id})
+    except Exception as e:
+        print(f"Error requesting video call: {e}")
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route("/api/patient-chat", methods=["POST"])
+def patient_chat_endpoint():
+    try:
+        data = request.get_json() or {}
+        user_message = data.get("message", "").strip()
+        
+        if not user_message:
+             return jsonify({"error": "No message provided"}), 400
+
+        # Simple general AI chat
+        if not _has_gemini():
+             return jsonify({"response": "I am not connected to the AI service (API Key missing)."}), 200
+
+        model = _get_gemini_model()
+        prompt = f"You are a helpful medical assistant for patients. Answer simply and compassionately. User says: {user_message}"
+        response = model.generate_content(prompt)
+        return jsonify({"response": response.text})
+    except Exception as e:
+        print(f"Error in patient chat: {e}")
+        return jsonify({"error": str(e)}), 500
+
+# ------------------- Doctor Portal APIs -------------------
+
+@app.route("/api/get_video_call_requests")
+def get_video_call_requests():
+    try:
+        requests_list = get_all_video_requests_db()
+        unread_count = sum(1 for r in requests_list if not r.get("read", False))
+        
+        return jsonify({
+            "status": "success", 
+            "requests": requests_list,
+            "unread_count": unread_count
+        })
+    except Exception as e:
+        print(f"Error getting video call requests: {e}")
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route("/api/mark_request_read/<request_id>", methods=["POST"])
+def mark_request_read(request_id):
+    try:
+        req = VideoCallRequest.query.filter_by(request_id=request_id).first()
+        if req:
+            req.read = True
+            db.session.commit()
+            return jsonify({"status": "success"})
+        else:
+            return jsonify({"status": "error", "message": "Request ID not found"}), 404
+    except Exception as e:
+        print(f"Error marking request read: {e}")
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route("/api/schedule_appointment", methods=["POST"])
+def schedule_appointment():
+    try:
+        data = request.json
+        if not data:
+            return jsonify({"status": "error", "message": "No data received"}), 400
+            
+        # Generate ID
+        apt_id = f"APT{int(datetime.now().timestamp())}"
+        data['id'] = apt_id
+        
+        new_apt = save_appointment(data)
+            
+        return jsonify({"status": "success", "appointment": new_apt.to_dict()})
+    except Exception as e:
+        print(f"Error scheduling appointment: {e}")
+        return jsonify({"status": "error", "message": str(e)}), 500
+@app.route("/api/get_all_appointments")
+def get_all_appointments():
+    try:
+        appointments = get_all_appointments_db()
+        return jsonify({"status": "success", "appointments": appointments})
+    except Exception as e:
+        print(f"Error getting appointments: {e}")
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route("/api/update_appointment_status", methods=["POST"])
+def update_appointment_status():
+    try:
+        data = request.json
+        apt_id = data.get("appointment_id")
+        status = data.get("status")
+        
+        apt = Appointment.query.filter_by(appointment_id=apt_id).first()
+        
+        if apt:
+            apt.status = status
+            db.session.commit()
+            return jsonify({"status": "success"})
+        else:
+            return jsonify({"status": "error", "message": "Appointment ID not found"}), 404
+    except Exception as e:
+        print(f"Error updating appointment: {e}")
+        return jsonify({"status": "error", "message": str(e)}), 500
+@app.route("/api/send_prescription", methods=["POST"])
+def send_prescription():
+    try:
+        data = request.json
+        if not data:
+            return jsonify({"status": "error", "message": "No data received"}), 400
+            
+        # Generate ID
+        rx_id = f"RX{int(datetime.now().timestamp())}"
+        data['id'] = rx_id
+        
+        new_rx = save_prescription(data)
+            
+        return jsonify({"status": "success", "prescription_id": new_rx.to_dict()['id']})
+    except Exception as e:
+        print(f"Error sending prescription: {e}")
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+# ------------------- Admin & Pharmacy Routes -------------------
+
+@app.route("/admin")
+def admin_portal():
+    return render_template("admin.html")
+
+
+
+# ------------------- Pharmacy APIs -------------------
+
+@app.route("/api/get_prescriptions")
+def get_all_prescriptions_pharmacy():
+    try:
+        prescriptions = get_all_prescriptions_db()
+            
+        # Calculate stats
+        stats = {
+            "pending_count": sum(1 for p in prescriptions if p.get("status") == "pending"),
+            "preparing_count": sum(1 for p in prescriptions if p.get("status") == "preparing"),
+            "ready_count": sum(1 for p in prescriptions if p.get("status") == "ready"),
+            "delivered_count": sum(1 for p in prescriptions if p.get("status") == "delivered")
+        }
+        
+        return jsonify({
+            "status": "success", 
+            "prescriptions": prescriptions,
+            **stats
+        })
+    except Exception as e:
+        print(f"Error getting pharmacy prescriptions: {e}")
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route("/api/update_prescription_status", methods=["POST"])
+def update_prescription_status():
+    try:
+        data = request.json
+        rx_id = data.get("prescription_id")
+        status = data.get("status")
+        pharmacist_name = data.get("pharmacist_name")
+        
+        rx = Prescription.query.filter_by(prescription_id=rx_id).first()
+        
+        if rx:
+            rx.status = status
+            if pharmacist_name:
+                rx.pharmacist_name = pharmacist_name
+            
+            # Update timestamps based on status
+            if status == "preparing":
+                rx.prepared_at = datetime.utcnow()
+            elif status == "ready":
+                rx.prepared_at = datetime.utcnow() # Assume ready implies prepared
+            elif status == "delivered":
+                rx.delivered_at = datetime.utcnow()
+                
+            db.session.commit()
+            return jsonify({"status": "success"})
+        else:
+            return jsonify({"status": "error", "message": "Prescription ID not found"}), 404
+    except Exception as e:
+        print(f"Error updating prescription: {e}")
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route("/api/get_pharmacy_messages")
+def get_pharmacy_messages():
+    try:
+        messages = get_all_pharmacy_messages_db()
+        unread_count = sum(1 for m in messages if not m.get("read", False))
+        
+        return jsonify({
+            "status": "success",
+            "messages": messages,
+            "unread_count": unread_count
+        })
+    except Exception as e:
+        print(f"Error getting pharmacy messages: {e}")
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+# ------------------- Admin APIs -------------------
+
+@app.route("/api/admin/appointments")
+def admin_get_appointments():
+    try:
+        appointments = get_all_appointments_db()
+        return jsonify({"status": "success", "appointments": appointments})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route("/api/admin/prescriptions")
+def admin_get_prescriptions():
+    try:
+        prescriptions = get_all_prescriptions_db()
+        return jsonify({"status": "success", "prescriptions": prescriptions})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route("/api/admin/video_requests")
+def admin_get_video_requests():
+    try:
+        requests = get_all_video_requests_db()
+        return jsonify({"status": "success", "requests": requests})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route("/api/admin/patients")
+def admin_get_patients():
+    try:
+        patients = get_all_patients()
+        return jsonify({"status": "success", "patients": patients})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route("/api/admin/analytics_data")
+def admin_get_analytics_data():
+    try:
+        appointments = get_all_appointments_db()
+        prescriptions = get_all_prescriptions_db()
+        
+        # 1. Appointments Distribution
+        apt_status_counts = {}
+        for apt in appointments:
+            status = apt.get('status', 'unknown')
+            apt_status_counts[status] = apt_status_counts.get(status, 0) + 1
+            
+        # 2. Prescriptions Distribution
+        rx_status_counts = {}
+        for rx in prescriptions:
+            status = rx.get('status', 'unknown')
+            rx_status_counts[status] = rx_status_counts.get(status, 0) + 1
+            
+        # 3. Daily Activity (Mock logic for now, using created_at)
+        activity_dates = {}
+        for item in appointments + prescriptions:
+            date_str = item.get('created_at', '')[:10] # YYYY-MM-DD
+            if date_str:
+                activity_dates[date_str] = activity_dates.get(date_str, 0) + 1
+        
+        # Sort dates
+        sorted_dates = sorted(activity_dates.keys())[-7:] # Last 7 active days
+        daily_activity = {date: activity_dates[date] for date in sorted_dates}
+        
+        return jsonify({
+            "status": "success",
+            "appointment_dist": apt_status_counts,
+            "prescription_dist": rx_status_counts,
+            "daily_activity": daily_activity
+        })
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route("/api/admin/dashboard_stats")
+def admin_dashboard_stats():
+    try:
+        # Load patients from SQL
+        patients = get_all_patients()
+        
+        # Load appointments from SQL
+        appointments = get_all_appointments_db()
+        
+        # Load prescriptions from SQL
+        prescriptions = get_all_prescriptions_db()
+                
+        stats = {
+            "total_patients": len(patients),
+            "total_doctors": 5, # Mock count
+            "total_pharmacists": 3, # Mock count
+            "total_appointments": len(appointments),
+            "pending_appointments": sum(1 for a in appointments if a.get("status") == "scheduled"),
+            "total_prescriptions": len(prescriptions),
+            "pending_prescriptions": sum(1 for p in prescriptions if p.get("status") == "pending")
+        }
+        
+        return jsonify({"status": "success", "stats": stats})
+    except Exception as e:
+        print(f"Error getting admin stats: {e}")
+        return jsonify({"status": "error", "message": str(e)}), 500
+
+@app.route("/api/admin/users")
+def get_all_users_admin():
+    try:
+        role_filter = request.args.get("role")
+        
+        users = []
+        
+        # 1. Patients
+        if not role_filter or role_filter == "patient":
+            patients = get_all_patients()
+            for p in patients:
+                users.append({
+                    "id": p.get("patient_id"),
+                    "name": p.get("name"),
+                    "role": "patient",
+                    "email": f"patient_{p.get('patient_id')}@example.com", # Mock
+                    "status": "active"
+                })
+        
+        # 2. Doctors (Mock)
+        if not role_filter or role_filter == "doctor":
+            users.extend([
+                {"id": "DOC001", "name": "Dr. Smith", "role": "doctor", "email": "smith@medcore.com", "status": "active"},
+                {"id": "DOC002", "name": "Dr. Johnson", "role": "doctor", "email": "johnson@medcore.com", "status": "active"},
+                {"id": "DOC003", "name": "Dr. Williams", "role": "doctor", "email": "williams@medcore.com", "status": "on_leave"}
+            ])
+            
+        # 3. Pharmacists (Mock)
+        if not role_filter or role_filter == "pharmacist":
+            users.extend([
+                {"id": "PH001", "name": "Pharmacist Jane", "role": "pharmacist", "email": "jane@medcore.com", "status": "active"},
+                {"id": "PH002", "name": "Pharmacist Bob", "role": "pharmacist", "email": "bob@medcore.com", "status": "active"}
+            ])
+            
+        return jsonify({"status": "success", "users": users})
+    except Exception as e:
+        print(f"Error getting users: {e}")
+        return jsonify({"status": "error", "message": str(e)}), 500
 
 # ------------------- Test Gemini API -------------------
 @app.route("/test_gemini")

@@ -22,12 +22,13 @@
     ],
     "notes": "Patient has mild fever and throat infection. Monitor temperature.",
     "priority": "high",
-    "status": "preparing",
+    "status": "ready",
     "created_at": "2025-10-30T12:00:00",
     "pharmacist_name": "Pharmacist",
     "delivered_at": null,
-    "updated_at": "2025-10-30T12:25:23.160471",
-    "preparing_at": "2025-10-30T12:25:23.160481"
+    "updated_at": "2026-01-12T21:45:31.069201",
+    "preparing_at": "2025-10-30T12:25:23.160481",
+    "prepared_at": "2026-01-12T21:45:31.069191"
   },
   {
     "id": "RX0002",
@@ -87,5 +88,28 @@
     "pharmacist_name": "Pharmacist",
     "delivered_at": "2025-10-30T12:25:17.997497",
     "updated_at": "2025-10-30T12:25:17.997485"
+  },
+  {
+    "id": "RX0004",
+    "patient_id": "p19",
+    "patient_name": "Patient p19",
+    "doctor_name": "Dr. Smith",
+    "medicines": [
+      {
+        "name": "e",
+        "dosage": "rer",
+        "frequency": "rew",
+        "duration": "rwer",
+        "instructions": "rwer"
+      }
+    ],
+    "notes": "",
+    "priority": "normal",
+    "status": "preparing",
+    "created_at": "2026-01-12T21:45:05.230691",
+    "pharmacist_name": "Pharmacist",
+    "delivered_at": null,
+    "preparing_at": "2026-01-12T21:45:25.073176",
+    "updated_at": "2026-01-12T21:45:25.073183"
   }
 ]

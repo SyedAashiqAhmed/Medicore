@@ -81,3 +81,6 @@ uploads/
 
 # Chat sessions (if you don't want to deploy chat history)
 chat_sessions.json
+
+# Ignore markdown files
+*.md

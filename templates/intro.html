@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,7 +8,9 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='modern-framework.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='animations.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='3d-effects.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800;900&family=Source+Sans+Pro:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800;900&family=Source+Sans+Pro:wght@300;400;600;700;900&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
@@ -179,13 +182,25 @@
         }
 
         @keyframes rotate3d {
-            0% { transform: rotateY(0deg) rotateX(0deg); }
-            100% { transform: rotateY(360deg) rotateX(360deg); }
+            0% {
+                transform: rotateY(0deg) rotateX(0deg);
+            }
+
+            100% {
+                transform: rotateY(360deg) rotateX(360deg);
+            }
         }
 
         @keyframes dnaMove {
-            0%, 100% { top: 0%; }
-            50% { top: 90%; }
+
+            0%,
+            100% {
+                top: 0%;
+            }
+
+            50% {
+                top: 90%;
+            }
         }
 
         /* Floating Medical Icons */
@@ -221,23 +236,45 @@
             color: white;
         }
 
-        .medical-icon:nth-child(1) { animation-delay: 0s; }
-        .medical-icon:nth-child(2) { animation-delay: 1s; }
-        .medical-icon:nth-child(3) { animation-delay: 2s; }
-        .medical-icon:nth-child(4) { animation-delay: 3s; }
-        .medical-icon:nth-child(5) { animation-delay: 4s; }
-        .medical-icon:nth-child(6) { animation-delay: 5s; }
+        .medical-icon:nth-child(1) {
+            animation-delay: 0s;
+        }
+
+        .medical-icon:nth-child(2) {
+            animation-delay: 1s;
+        }
+
+        .medical-icon:nth-child(3) {
+            animation-delay: 2s;
+        }
+
+        .medical-icon:nth-child(4) {
+            animation-delay: 3s;
+        }
+
+        .medical-icon:nth-child(5) {
+            animation-delay: 4s;
+        }
+
+        .medical-icon:nth-child(6) {
+            animation-delay: 5s;
+        }
 
         @keyframes floatMedical {
-            0%, 100% {
+
+            0%,
+            100% {
                 transform: translateY(0px) rotate(0deg);
             }
+
             25% {
                 transform: translateY(-20px) rotate(5deg);
             }
+
             50% {
                 transform: translateY(-10px) rotate(-5deg);
             }
+
             75% {
                 transform: translateY(-15px) rotate(3deg);
             }
@@ -260,20 +297,19 @@
             position: absolute;
             width: 100%;
             height: 100%;
-            background: linear-gradient(90deg, 
-                transparent 0%, 
-                var(--primary-teal) 10%, 
-                var(--primary-teal) 15%, 
-                transparent 20%,
-                transparent 30%,
-                var(--primary-teal) 40%,
-                var(--primary-teal) 60%,
-                transparent 70%,
-                transparent 80%,
-                var(--primary-teal) 85%,
-                var(--primary-teal) 90%,
-                transparent 100%
-            );
+            background: linear-gradient(90deg,
+                    transparent 0%,
+                    var(--primary-teal) 10%,
+                    var(--primary-teal) 15%,
+                    transparent 20%,
+                    transparent 30%,
+                    var(--primary-teal) 40%,
+                    var(--primary-teal) 60%,
+                    transparent 70%,
+                    transparent 80%,
+                    var(--primary-teal) 85%,
+                    var(--primary-teal) 90%,
+                    transparent 100%);
             background-size: 200% 4px;
             background-repeat: no-repeat;
             background-position: center;
@@ -285,9 +321,11 @@
                 background-position: -200% center;
                 opacity: 0;
             }
+
             50% {
                 opacity: 1;
             }
+
             100% {
                 background-position: 200% center;
                 opacity: 0;
@@ -624,25 +662,24 @@
             .hero-title {
                 font-size: 2.5rem;
             }
-            
+
             .features-grid,
             .portals-grid {
                 grid-template-columns: 1fr;
             }
-            
+
             .nav-links {
                 display: none;
             }
-            
+
             .hero-cta {
                 flex-direction: column;
                 align-items: center;
             }
         }
-
-    
     </style>
 </head>
+
 <body>
     <!-- Professional Header -->
     <header class="header">
@@ -659,6 +696,7 @@
             <nav class="nav-links">
                 <a href="#features">Features</a>
                 <a href="#solutions">Solutions</a>
+                <a href="/lab-tests">Lab Tests</a>
                 <a href="#about">About</a>
                 <a href="#contact">Contact</a>
             </nav>
@@ -668,13 +706,13 @@
     <!-- Hero Section -->
     <section class="hero-section">
         <div class="hero-background"></div>
-        
+
         <!-- 3D DNA Helix Animation -->
         <div class="dna-helix">
             <div class="dna-strand strand-1"></div>
             <div class="dna-strand strand-2"></div>
         </div>
-        
+
         <!-- Animated Medical Icons -->
         <div class="floating-medical-icons">
             <div class="medical-icon" style="top: 15%; left: 10%;"><i class="fas fa-heartbeat"></i></div>
@@ -684,10 +722,10 @@
             <div class="medical-icon" style="top: 40%; left: 5%;"><i class="fas fa-dna"></i></div>
             <div class="medical-icon" style="top: 60%; right: 8%;"><i class="fas fa-stethoscope"></i></div>
         </div>
-        
+
         <!-- Pulse Wave Animation -->
         <div class="pulse-wave"></div>
-        
+
         <div class="hero-container">
             <div class="hero-content">
                 <div class="hero-badge">
@@ -696,22 +734,43 @@
                 </div>
                 <h1 class="hero-title">Next-Generation Medical Intelligence Platform</h1>
                 <p class="hero-subtitle">
-                    Empowering healthcare professionals with AI-driven diagnostics, patient management, and clinical decision support. 
+                    Empowering healthcare professionals with AI-driven diagnostics, patient management, and clinical
+                    decision support.
                     Trusted by leading hospitals and medical institutions worldwide.
                 </p>
-                <div class="hero-cta">
-                    <a href="/patient" class="btn btn-primary">
-                        <i class="fas fa-user-injured"></i>
-                        Patient Portal
+                <div class="hero-cta"
+                    style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; max-width: 600px; margin: 0 auto;">
+                    {% if current_user.is_authenticated %}
+                    <div style="grid-column: span 2; text-align: center;">
+                        <a href="{{ url_for('index') }}" class="btn btn-primary"
+                            style="width: 100%; justify-content: center;">
+                            <i class="fas fa-columns"></i>
+                            Go to Dashboard ({{ current_user.role|title }})
+                        </a>
+                        <a href="{{ url_for('logout') }}" class="btn btn-secondary"
+                            style="margin-top: 1rem; width: 100%; justify-content: center;">
+                            <i class="fas fa-sign-out-alt"></i>
+                            Logout
+                        </a>
+                    </div>
+                    {% else %}
+                    <a href="{{ url_for('login', next='/patient') }}" class="btn btn-primary"
+                        style="background: linear-gradient(135deg, #3b82f6, #2563eb);">
+                        <i class="fas fa-user-injured"></i> Patient Login
                     </a>
-                    <a href="/doctor" class="btn btn-secondary">
-                        <i class="fas fa-user-md"></i>
-                        Doctor Dashboard
+                    <a href="{{ url_for('login', next='/doctor') }}" class="btn btn-primary"
+                        style="background: linear-gradient(135deg, #0ea5e9, #0284c7);">
+                        <i class="fas fa-user-md"></i> Doctor Login
                     </a>
-                    <a href="/pharmacy" class="btn btn-secondary" style="background: linear-gradient(135deg, var(--primary-green), #047857);">
-                        <i class="fas fa-pills"></i>
-                        Pharmacy Portal
+                    <a href="{{ url_for('login', next='/pharmacy') }}" class="btn btn-primary"
+                        style="background: linear-gradient(135deg, #10b981, #059669);">
+                        <i class="fas fa-pills"></i> Pharmacy Login
                     </a>
+                    <a href="{{ url_for('login', next='/admin') }}" class="btn btn-primary"
+                        style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);">
+                        <i class="fas fa-user-shield"></i> Admin Login
+                    </a>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -723,7 +782,8 @@
             <div class="features-header">
                 <h2 class="features-title">Advanced Medical Intelligence</h2>
                 <p class="features-subtitle">
-                    Cutting-edge AI technology designed specifically for healthcare professionals and medical institutions
+                    Cutting-edge AI technology designed specifically for healthcare professionals and medical
+                    institutions
                 </p>
             </div>
             <div class="features-grid">
@@ -733,7 +793,7 @@
                     </div>
                     <h3 class="feature-title">AI-Powered Diagnostics</h3>
                     <p class="feature-description">
-                        Advanced machine learning algorithms analyze medical data with 99.7% accuracy, 
+                        Advanced machine learning algorithms analyze medical data with 99.7% accuracy,
                         supporting clinical decision-making and early disease detection.
                     </p>
                 </div>
@@ -743,7 +803,7 @@
                     </div>
                     <h3 class="feature-title">HIPAA Compliant Security</h3>
                     <p class="feature-description">
-                        Enterprise-grade security with end-to-end encryption, audit trails, 
+                        Enterprise-grade security with end-to-end encryption, audit trails,
                         and full HIPAA compliance to protect sensitive patient information.
                     </p>
                 </div>
@@ -753,7 +813,7 @@
                     </div>
                     <h3 class="feature-title">Real-Time Analytics</h3>
                     <p class="feature-description">
-                        Comprehensive dashboards and reporting tools provide real-time insights 
+                        Comprehensive dashboards and reporting tools provide real-time insights
                         into patient outcomes, treatment efficacy, and operational metrics.
                     </p>
                 </div>
@@ -763,7 +823,7 @@
                     </div>
                     <h3 class="feature-title">Seamless Integration</h3>
                     <p class="feature-description">
-                        Easy integration with existing EHR systems, medical devices, 
+                        Easy integration with existing EHR systems, medical devices,
                         and hospital infrastructure through standardized APIs and protocols.
                     </p>
                 </div>
@@ -772,143 +832,175 @@
     </section>
 
     <!-- Futuristic Features Section -->
-    <section class="features-section" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); padding: 5rem 0;">
+    <section class="features-section"
+        style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); padding: 5rem 0;">
         <div class="features-container">
             <div class="features-header">
                 <h2 class="features-title" style="color: white;">🚀 Next-Generation Healthcare Technology</h2>
                 <p class="features-subtitle" style="color: rgba(255,255,255,0.8);">
-                    Experience the future of medicine with cutting-edge AI, real-time monitoring, and advanced predictive analytics
+                    Experience the future of medicine with cutting-edge AI, real-time monitoring, and advanced
+                    predictive analytics
                 </p>
             </div>
             <div class="features-grid">
-                <div class="feature-card" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px);">
-                    <div class="feature-icon" style="background: linear-gradient(135deg, #8b5cf6, #6366f1); box-shadow: 0 0 30px rgba(139, 92, 246, 0.5);">
+                <div class="feature-card"
+                    style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px);">
+                    <div class="feature-icon"
+                        style="background: linear-gradient(135deg, #8b5cf6, #6366f1); box-shadow: 0 0 30px rgba(139, 92, 246, 0.5);">
                         <i class="fas fa-brain"></i>
                     </div>
                     <h3 class="feature-title" style="color: white;">AI Health Predictor</h3>
                     <p class="feature-description" style="color: rgba(255,255,255,0.7);">
-                        Advanced neural networks predict potential health risks up to 6 months in advance with 94% accuracy. 
+                        Advanced neural networks predict potential health risks up to 6 months in advance with 94%
+                        accuracy.
                         Proactive health management powered by deep learning.
                     </p>
-                    <div style="margin-top: 1rem; padding: 0.75rem; background: rgba(139, 92, 246, 0.1); border-radius: 8px; border-left: 3px solid #8b5cf6;">
+                    <div
+                        style="margin-top: 1rem; padding: 0.75rem; background: rgba(139, 92, 246, 0.1); border-radius: 8px; border-left: 3px solid #8b5cf6;">
                         <div style="color: #a78bfa; font-size: 0.875rem; font-weight: 600;">✨ Coming Soon</div>
                     </div>
                 </div>
 
-                <div class="feature-card" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px);">
-                    <div class="feature-icon" style="background: linear-gradient(135deg, #06b6d4, #0891b2); box-shadow: 0 0 30px rgba(6, 182, 212, 0.5);">
+                <div class="feature-card"
+                    style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px);">
+                    <div class="feature-icon"
+                        style="background: linear-gradient(135deg, #06b6d4, #0891b2); box-shadow: 0 0 30px rgba(6, 182, 212, 0.5);">
                         <i class="fas fa-heartbeat"></i>
                     </div>
                     <h3 class="feature-title" style="color: white;">Real-Time Vital Monitoring</h3>
                     <p class="feature-description" style="color: rgba(255,255,255,0.7);">
-                        IoT-enabled continuous monitoring of heart rate, blood pressure, oxygen levels, and more. 
+                        IoT-enabled continuous monitoring of heart rate, blood pressure, oxygen levels, and more.
                         Instant alerts for abnormal readings with 24/7 AI surveillance.
                     </p>
-                    <div style="margin-top: 1rem; padding: 0.75rem; background: rgba(6, 182, 212, 0.1); border-radius: 8px; border-left: 3px solid #06b6d4;">
+                    <div
+                        style="margin-top: 1rem; padding: 0.75rem; background: rgba(6, 182, 212, 0.1); border-radius: 8px; border-left: 3px solid #06b6d4;">
                         <div style="color: #22d3ee; font-size: 0.875rem; font-weight: 600;">🔄 In Development</div>
                     </div>
                 </div>
 
-                <div class="feature-card" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px);">
-                    <div class="feature-icon" style="background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 0 30px rgba(16, 185, 129, 0.5);">
+                <div class="feature-card"
+                    style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px);">
+                    <div class="feature-icon"
+                        style="background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 0 30px rgba(16, 185, 129, 0.5);">
                         <i class="fas fa-microphone-alt"></i>
                     </div>
                     <h3 class="feature-title" style="color: white;">Voice-Activated Commands</h3>
                     <p class="feature-description" style="color: rgba(255,255,255,0.7);">
-                        Hands-free navigation and data entry using natural language processing. 
+                        Hands-free navigation and data entry using natural language processing.
                         "Hey MedCore, show patient vitals" - it's that simple.
                     </p>
-                    <div style="margin-top: 1rem; padding: 0.75rem; background: rgba(16, 185, 129, 0.1); border-radius: 8px; border-left: 3px solid #10b981;">
+                    <div
+                        style="margin-top: 1rem; padding: 0.75rem; background: rgba(16, 185, 129, 0.1); border-radius: 8px; border-left: 3px solid #10b981;">
                         <div style="color: #34d399; font-size: 0.875rem; font-weight: 600;">🎤 Beta Testing</div>
                     </div>
                 </div>
 
-                <div class="feature-card" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px);">
-                    <div class="feature-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 0 30px rgba(245, 158, 11, 0.5);">
+                <div class="feature-card"
+                    style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px);">
+                    <div class="feature-icon"
+                        style="background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 0 30px rgba(245, 158, 11, 0.5);">
                         <i class="fas fa-cube"></i>
                     </div>
                     <h3 class="feature-title" style="color: white;">3D Medical Visualization</h3>
                     <p class="feature-description" style="color: rgba(255,255,255,0.7);">
-                        Interactive 3D body models with organ-level detail. Visualize conditions, 
+                        Interactive 3D body models with organ-level detail. Visualize conditions,
                         plan surgeries, and explain diagnoses with immersive AR/VR technology.
                     </p>
-                    <div style="margin-top: 1rem; padding: 0.75rem; background: rgba(245, 158, 11, 0.1); border-radius: 8px; border-left: 3px solid #f59e0b;">
+                    <div
+                        style="margin-top: 1rem; padding: 0.75rem; background: rgba(245, 158, 11, 0.1); border-radius: 8px; border-left: 3px solid #f59e0b;">
                         <div style="color: #fbbf24; font-size: 0.875rem; font-weight: 600;">🔬 Research Phase</div>
                     </div>
                 </div>
 
-                <div class="feature-card" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px);">
-                    <div class="feature-icon" style="background: linear-gradient(135deg, #ec4899, #db2777); box-shadow: 0 0 30px rgba(236, 72, 153, 0.5);">
+                <div class="feature-card"
+                    style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px);">
+                    <div class="feature-icon"
+                        style="background: linear-gradient(135deg, #ec4899, #db2777); box-shadow: 0 0 30px rgba(236, 72, 153, 0.5);">
                         <i class="fas fa-link"></i>
                     </div>
                     <h3 class="feature-title" style="color: white;">Blockchain Health Records</h3>
                     <p class="feature-description" style="color: rgba(255,255,255,0.7);">
-                        Immutable, decentralized health records with patient-controlled access. 
+                        Immutable, decentralized health records with patient-controlled access.
                         Ultimate security and privacy with blockchain technology.
                     </p>
-                    <div style="margin-top: 1rem; padding: 0.75rem; background: rgba(236, 72, 153, 0.1); border-radius: 8px; border-left: 3px solid #ec4899;">
+                    <div
+                        style="margin-top: 1rem; padding: 0.75rem; background: rgba(236, 72, 153, 0.1); border-radius: 8px; border-left: 3px solid #ec4899;">
                         <div style="color: #f472b6; font-size: 0.875rem; font-weight: 600;">🔐 Pilot Program</div>
                     </div>
                 </div>
 
-                <div class="feature-card" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px);">
-                    <div class="feature-icon" style="background: linear-gradient(135deg, #3b82f6, #2563eb); box-shadow: 0 0 30px rgba(59, 130, 246, 0.5);">
+                <div class="feature-card"
+                    style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px);">
+                    <div class="feature-icon"
+                        style="background: linear-gradient(135deg, #3b82f6, #2563eb); box-shadow: 0 0 30px rgba(59, 130, 246, 0.5);">
                         <i class="fas fa-video"></i>
                     </div>
                     <h3 class="feature-title" style="color: white;">Integrated Video Telemedicine</h3>
                     <p class="feature-description" style="color: rgba(255,255,255,0.7);">
-                        HD video consultations with real-time vital sharing, screen annotation, 
+                        HD video consultations with real-time vital sharing, screen annotation,
                         and AI-powered symptom analysis during calls.
                     </p>
-                    <div style="margin-top: 1rem; padding: 0.75rem; background: rgba(59, 130, 246, 0.1); border-radius: 8px; border-left: 3px solid #3b82f6;">
+                    <div
+                        style="margin-top: 1rem; padding: 0.75rem; background: rgba(59, 130, 246, 0.1); border-radius: 8px; border-left: 3px solid #3b82f6;">
                         <div style="color: #60a5fa; font-size: 0.875rem; font-weight: 600;">📹 Active Development</div>
                     </div>
                 </div>
 
-                <div class="feature-card" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px);">
-                    <div class="feature-icon" style="background: linear-gradient(135deg, #14b8a6, #0d9488); box-shadow: 0 0 30px rgba(20, 184, 166, 0.5);">
+                <div class="feature-card"
+                    style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px);">
+                    <div class="feature-icon"
+                        style="background: linear-gradient(135deg, #14b8a6, #0d9488); box-shadow: 0 0 30px rgba(20, 184, 166, 0.5);">
                         <i class="fas fa-robot"></i>
                     </div>
                     <h3 class="feature-title" style="color: white;">Smart Health Assistant</h3>
                     <p class="feature-description" style="color: rgba(255,255,255,0.7);">
-                        24/7 AI companion that learns your health patterns, reminds you of medications, 
+                        24/7 AI companion that learns your health patterns, reminds you of medications,
                         suggests lifestyle changes, and answers health questions instantly.
                     </p>
-                    <div style="margin-top: 1rem; padding: 0.75rem; background: rgba(20, 184, 166, 0.1); border-radius: 8px; border-left: 3px solid #14b8a6;">
+                    <div
+                        style="margin-top: 1rem; padding: 0.75rem; background: rgba(20, 184, 166, 0.1); border-radius: 8px; border-left: 3px solid #14b8a6;">
                         <div style="color: #2dd4bf; font-size: 0.875rem; font-weight: 600;">🤖 AI Training</div>
                     </div>
                 </div>
 
-                <div class="feature-card" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px);">
-                    <div class="feature-icon" style="background: linear-gradient(135deg, #a855f7, #9333ea); box-shadow: 0 0 30px rgba(168, 85, 247, 0.5);">
+                <div class="feature-card"
+                    style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(10px);">
+                    <div class="feature-icon"
+                        style="background: linear-gradient(135deg, #a855f7, #9333ea); box-shadow: 0 0 30px rgba(168, 85, 247, 0.5);">
                         <i class="fas fa-dna"></i>
                     </div>
                     <h3 class="feature-title" style="color: white;">Genomic Analysis Integration</h3>
                     <p class="feature-description" style="color: rgba(255,255,255,0.7);">
-                        Personalized medicine based on genetic data. AI analyzes DNA to predict 
+                        Personalized medicine based on genetic data. AI analyzes DNA to predict
                         drug responses, disease susceptibility, and optimal treatment plans.
                     </p>
-                    <div style="margin-top: 1rem; padding: 0.75rem; background: rgba(168, 85, 247, 0.1); border-radius: 8px; border-left: 3px solid #a855f7;">
+                    <div
+                        style="margin-top: 1rem; padding: 0.75rem; background: rgba(168, 85, 247, 0.1); border-radius: 8px; border-left: 3px solid #a855f7;">
                         <div style="color: #c084fc; font-size: 0.875rem; font-weight: 600;">🧬 Partnership Phase</div>
                     </div>
                 </div>
             </div>
 
             <!-- Tech Stats -->
-            <div style="margin-top: 4rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; text-align: center;">
-                <div style="padding: 2rem; background: rgba(255,255,255,0.05); border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);">
+            <div
+                style="margin-top: 4rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; text-align: center;">
+                <div
+                    style="padding: 2rem; background: rgba(255,255,255,0.05); border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);">
                     <div style="font-size: 3rem; font-weight: 700; color: #8b5cf6; margin-bottom: 0.5rem;">99.7%</div>
                     <div style="color: rgba(255,255,255,0.7); font-size: 0.875rem;">AI Diagnostic Accuracy</div>
                 </div>
-                <div style="padding: 2rem; background: rgba(255,255,255,0.05); border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);">
+                <div
+                    style="padding: 2rem; background: rgba(255,255,255,0.05); border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);">
                     <div style="font-size: 3rem; font-weight: 700; color: #06b6d4; margin-bottom: 0.5rem;">24/7</div>
                     <div style="color: rgba(255,255,255,0.7); font-size: 0.875rem;">Real-Time Monitoring</div>
                 </div>
-                <div style="padding: 2rem; background: rgba(255,255,255,0.05); border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);">
+                <div
+                    style="padding: 2rem; background: rgba(255,255,255,0.05); border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);">
                     <div style="font-size: 3rem; font-weight: 700; color: #10b981; margin-bottom: 0.5rem;">&lt;2s</div>
                     <div style="color: rgba(255,255,255,0.7); font-size: 0.875rem;">Response Time</div>
                 </div>
-                <div style="padding: 2rem; background: rgba(255,255,255,0.05); border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);">
+                <div
+                    style="padding: 2rem; background: rgba(255,255,255,0.05); border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);">
                     <div style="font-size: 3rem; font-weight: 700; color: #f59e0b; margin-bottom: 0.5rem;">256-bit</div>
                     <div style="color: rgba(255,255,255,0.7); font-size: 0.875rem;">Encryption Security</div>
                 </div>
@@ -929,7 +1021,7 @@
                     </div>
                     <h3 class="portal-title">Patient Portal</h3>
                     <p class="portal-description">
-                        Secure patient interface for medical data submission, AI-powered health insights, 
+                        Secure patient interface for medical data submission, AI-powered health insights,
                         and comprehensive health monitoring.
                     </p>
                     <ul class="portal-features">
@@ -944,14 +1036,14 @@
                         <i class="fas fa-arrow-right"></i>
                     </div>
                 </a>
-                
+
                 <a href="/doctor" class="portal-card">
                     <div class="portal-icon">
                         <i class="fas fa-user-md"></i>
                     </div>
                     <h3 class="portal-title">Doctor Dashboard</h3>
                     <p class="portal-description">
-                        Comprehensive clinical dashboard with advanced analytics, patient management, 
+                        Comprehensive clinical dashboard with advanced analytics, patient management,
                         and AI-assisted diagnostic tools.
                     </p>
                     <ul class="portal-features">
@@ -966,14 +1058,15 @@
                         <i class="fas fa-arrow-right"></i>
                     </div>
                 </a>
-                
+
                 <a href="/pharmacy" class="portal-card" style="border-top: 4px solid var(--primary-green);">
-                    <div class="portal-icon" style="background: linear-gradient(135deg, var(--primary-green), #047857);">
+                    <div class="portal-icon"
+                        style="background: linear-gradient(135deg, var(--primary-green), #047857);">
                         <i class="fas fa-pills"></i>
                     </div>
                     <h3 class="portal-title">Pharmacy Portal</h3>
                     <p class="portal-description">
-                        Complete pharmacy management system for prescription processing, medicine preparation, 
+                        Complete pharmacy management system for prescription processing, medicine preparation,
                         and delivery tracking.
                     </p>
                     <ul class="portal-features">
@@ -988,14 +1081,14 @@
                         <i class="fas fa-arrow-right"></i>
                     </div>
                 </a>
-                
+
                 <a href="/admin" class="portal-card" style="border-top: 4px solid #9333ea;">
                     <div class="portal-icon" style="background: linear-gradient(135deg, #9333ea, #7e22ce);">
                         <i class="fas fa-user-shield"></i>
                     </div>
                     <h3 class="portal-title">Admin Portal</h3>
                     <p class="portal-description">
-                        Comprehensive admin dashboard for managing users, monitoring appointments, 
+                        Comprehensive admin dashboard for managing users, monitoring appointments,
                         and handling emergency alerts.
                     </p>
                     <ul class="portal-features">
@@ -1010,6 +1103,28 @@
                         <i class="fas fa-arrow-right"></i>
                     </div>
                 </a>
+
+                <a href="/lab-tests" class="portal-card" style="border-top: 4px solid #0d9488;">
+                    <div class="portal-icon" style="background: linear-gradient(135deg, #14b8a6, #0d9488);">
+                        <i class="fas fa-flask"></i>
+                    </div>
+                    <h3 class="portal-title">Lab Tests & Diagnostics</h3>
+                    <p class="portal-description">
+                        Book lab tests, health packages, and diagnostic scans.
+                        Home sample collection and digital reports.
+                    </p>
+                    <ul class="portal-features">
+                        <li>Blood, urine & imaging tests</li>
+                        <li>Health checkup packages</li>
+                        <li>Home sample collection</li>
+                        <li>Registered diagnostic centers</li>
+                        <li>Digital report delivery</li>
+                    </ul>
+                    <div class="portal-cta" style="background: linear-gradient(135deg, #14b8a6, #0d9488);">
+                        Book Lab Tests
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </a>
             </div>
         </div>
     </section>
@@ -1020,7 +1135,8 @@
             <div class="footer-content">
                 <div class="footer-section">
                     <h3>MedCore AI</h3>
-                    <p>Leading the future of medical intelligence with AI-powered healthcare solutions trusted by medical professionals worldwide.</p>
+                    <p>Leading the future of medical intelligence with AI-powered healthcare solutions trusted by
+                        medical professionals worldwide.</p>
                 </div>
                 <div class="footer-section">
                     <h3>Solutions</h3>
@@ -1028,6 +1144,7 @@
                     <p><a href="/doctor">Doctor Dashboard</a></p>
                     <p><a href="/pharmacy">Pharmacy Portal</a></p>
                     <p><a href="/admin">Admin Portal</a></p>
+                    <p><a href="/lab-tests">Lab Tests</a></p>
                     <p><a href="#analytics">Medical Analytics</a></p>
                 </div>
                 <div class="footer-section">
@@ -1106,7 +1223,7 @@
             const start = 0;
             const increment = target / (duration / 16);
             let current = start;
-            
+
             const timer = setInterval(() => {
                 current += increment;
                 if (current >= target) {
@@ -1136,7 +1253,7 @@
         function createParticles() {
             const hero = document.querySelector('.hero-section');
             if (!hero) return;
-            
+
             for (let i = 0; i < 30; i++) {
                 const particle = document.createElement('div');
                 particle.style.cssText = `
@@ -1216,18 +1333,18 @@
         // Real-time clock in footer
         function updateClock() {
             const now = new Date();
-            const timeString = now.toLocaleTimeString('en-US', { 
-                hour: '2-digit', 
+            const timeString = now.toLocaleTimeString('en-US', {
+                hour: '2-digit',
                 minute: '2-digit',
                 second: '2-digit',
-                hour12: true 
+                hour12: true
             });
             const clockElement = document.getElementById('live-clock');
             if (clockElement) {
                 clockElement.textContent = `System Time: ${timeString}`;
             }
         }
-        
+
         // Add live clock to footer
         const footerBottom = document.querySelector('.footer-bottom p');
         if (footerBottom) {
@@ -1250,7 +1367,7 @@
                 </div>
             `;
             hero.appendChild(scrollIndicator);
-            
+
             // Add bounce animation
             const bounceStyle = document.createElement('style');
             bounceStyle.textContent = `
@@ -1274,7 +1391,7 @@
 
         document.querySelectorAll('.medical-icon').forEach((icon, index) => {
             const data = medicalIconsData[index];
-            
+
             // Add tooltip
             const tooltip = document.createElement('div');
             tooltip.textContent = data.name;
@@ -1295,16 +1412,16 @@
                 box-shadow: 0 4px 12px rgba(0,0,0,0.2);
             `;
             icon.appendChild(tooltip);
-            
+
             // Show tooltip on hover
             icon.addEventListener('mouseenter', () => {
                 tooltip.style.transform = 'translateX(-50%) scale(1)';
             });
-            
+
             icon.addEventListener('mouseleave', () => {
                 tooltip.style.transform = 'translateX(-50%) scale(0)';
             });
-            
+
             // Click effect
             icon.addEventListener('click', () => {
                 // Create ripple effect
@@ -1320,9 +1437,9 @@
                     pointer-events: none;
                 `;
                 icon.appendChild(ripple);
-                
+
                 setTimeout(() => ripple.remove(), 600);
-                
+
                 // Show info message
                 const message = document.createElement('div');
                 message.textContent = `${data.name} Services Available`;
@@ -1340,7 +1457,7 @@
                     animation: slideIn 0.3s ease-out;
                 `;
                 document.body.appendChild(message);
-                
+
                 setTimeout(() => {
                     message.style.animation = 'slideOut 0.3s ease-out';
                     setTimeout(() => message.remove(), 300);
@@ -1395,7 +1512,7 @@
                 setTimeout(() => {
                     dnaHelix.style.animation = '';
                 }, 10);
-                
+
                 // Show DNA info
                 const dnaInfo = document.createElement('div');
                 dnaInfo.innerHTML = `
@@ -1421,7 +1538,7 @@
                     max-width: 300px;
                 `;
                 document.body.appendChild(dnaInfo);
-                
+
                 setTimeout(() => {
                     dnaInfo.style.animation = 'slideOut 0.3s ease-out';
                     setTimeout(() => dnaInfo.remove(), 300);
@@ -1435,4 +1552,5 @@
         console.log('🧬 Interactive 3D medical elements active');
     </script>
 </body>
+
 </html>

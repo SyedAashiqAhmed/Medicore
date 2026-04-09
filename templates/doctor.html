@@ -1,2027 +1,506 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Doctor Dashboard - MedCore AI</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='modern-framework.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='animations.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800;900&family=Source+Sans+Pro:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <title>Doctor Dashboard - MediPilot AI</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
     <style>
         :root {
-            --primary-blue: #1e40af;
-            --primary-teal: #0891b2;
-            --primary-green: #059669;
-            --accent-blue: #3b82f6;
-            --accent-teal: #06b6d4;
-            --neutral-50: #f8fafc;
-            --neutral-100: #f1f5f9;
-            --neutral-200: #e2e8f0;
-            --neutral-300: #cbd5e1;
-            --neutral-400: #94a3b8;
-            --neutral-500: #64748b;
-            --neutral-600: #475569;
-            --neutral-700: #334155;
-            --neutral-800: #1e293b;
-            --neutral-900: #0f172a;
-            --success-green: #10b981;
-            --warning-orange: #f59e0b;
-            --error-red: #ef4444;
+            --primary: #5F6FFF;
+            --primary-light: #EAEFFF;
+            --text-main: #1F2937;
+            --text-gray: #4B5563;
+            --border-color: #E5E7EB;
+            --white: #FFFFFF;
+            --bg-gray: #F9FAFB;
         }
 
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
         }
 
         body {
-            font-family: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, sans-serif;
-            background: linear-gradient(135deg, var(--neutral-50) 0%, var(--neutral-100) 100%);
+            background-color: var(--bg-gray);
+            color: var(--text-main);
+            display: flex;
             min-height: 100vh;
-            color: var(--neutral-700);
         }
 
-        /* Professional Header */
-        .header {
-            background: white;
-            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
-            position: sticky;
-            top: 0;
-            z-index: 50;
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: var(--white);
+            border-right: 1px solid var(--border-color);
+            position: fixed;
+            height: 100vh;
+            padding: 2rem 0;
+            display: flex;
+            flex-direction: column;
         }
 
-        .header-container {
-            max-width: 1400px;
-            margin: 0 auto;
+        .logo {
+            padding: 0 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .nav-item {
             padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: var(--text-gray);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            border-right: 3px solid transparent;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background: var(--primary-light);
+            border-right-color: var(--primary);
+            color: var(--text-main);
+            font-weight: 500;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 250px;
+            flex: 1;
+            padding: 2rem 3rem;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .btn-logout {
+            background: #FEE2E2;
+            color: #DC2626;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 99px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        /* Metrics */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .metric-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .metric-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        /* Tables */
+        .section-title {
+            margin-bottom: 1.5rem;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .card {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .list-item {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
 
-        .logo-section {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
-
-        .logo-icon {
-            width: 48px;
-            height: 48px;
-            background: linear-gradient(135deg, var(--primary-blue), var(--primary-teal));
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-size: 1.5rem;
-            font-weight: bold;
-        }
-
-        .logo-text {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .logo-title {
-            font-family: 'Poppins', sans-serif;
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--neutral-800);
-            line-height: 1;
-        }
-
-        .logo-subtitle {
-            font-size: 0.75rem;
-            color: var(--neutral-500);
-            font-weight: 500;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 2rem;
-            list-style: none;
-        }
-
-        .nav-links a {
-            color: var(--neutral-600);
-            text-decoration: none;
-            font-weight: 500;
-            transition: color 0.2s ease;
-        }
-
-        .nav-links a:hover {
-            color: var(--primary-blue);
-        }
-
-        /* Main Content */
-        .main-container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 2rem;
-        }
-
-        .breadcrumb {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            margin-bottom: 2rem;
-            font-size: 0.875rem;
-            color: var(--neutral-500);
-        }
-
-        .breadcrumb a {
-            color: var(--primary-blue);
-            text-decoration: none;
-        }
-
-        .breadcrumb a:hover {
-            text-decoration: underline;
-        }
-
-        .dashboard-header {
-            margin-bottom: 2rem;
-        }
-
-        .dashboard-title {
-            font-family: 'Poppins', sans-serif;
-            font-size: 2.5rem;
-            font-weight: 700;
-            color: var(--neutral-900);
-            margin-bottom: 0.5rem;
-        }
-
-        .dashboard-subtitle {
-            color: var(--neutral-600);
-            font-size: 1.125rem;
-            line-height: 1.6;
-        }
-
-        /* Dashboard Grid */
-        .dashboard-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-            gap: 2rem;
-            margin-bottom: 3rem;
-        }
-
-        .dashboard-card {
-            background: white;
-            border-radius: 16px;
-            padding: 2rem;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-            border: 1px solid var(--neutral-200);
-            transition: all 0.2s ease;
-        }
-
-        .dashboard-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px -8px rgba(0, 0, 0, 0.15);
-        }
-
-        .card-header {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .card-icon {
-            width: 40px;
-            height: 40px;
-            background: linear-gradient(135deg, var(--primary-blue), var(--primary-teal));
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-size: 1.125rem;
-        }
-
-        .card-title {
-            font-family: 'Poppins', sans-serif;
-            font-size: 1.25rem;
-            font-weight: 600;
-            color: var(--neutral-900);
-        }
-
-        /* Form Elements */
-        .input-group {
-            display: flex;
-            gap: 1rem;
-            align-items: center;
-            flex-wrap: wrap;
-            margin-bottom: 1rem;
-        }
-
-        .form-input {
-            flex: 1;
-            min-width: 250px;
-            padding: 0.75rem 1rem;
-            background: var(--neutral-50);
-            border: 1px solid var(--neutral-300);
-            border-radius: 8px;
-            color: var(--neutral-900);
-            font-size: 0.875rem;
-            transition: all 0.2s ease;
-        }
-
-        .form-input:focus {
-            outline: none;
-            border-color: var(--primary-blue);
-            box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.1);
-            background: white;
-        }
-
-        .btn {
-            padding: 0.75rem 1.5rem;
-            border: none;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            font-size: 0.875rem;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--primary-blue), var(--primary-teal));
-            color: white;
-            box-shadow: 0 2px 4px rgba(30, 64, 175, 0.2);
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 4px 8px rgba(30, 64, 175, 0.3);
-        }
-
-        .btn-secondary {
-            background: var(--neutral-100);
-            color: var(--neutral-700);
-            border: 1px solid var(--neutral-300);
-        }
-
-        .btn-secondary:hover {
-            background: var(--neutral-200);
-            border-color: var(--primary-blue);
-        }
-
-        .btn-group {
-            display: flex;
-            gap: 1rem;
-            flex-wrap: wrap;
-        }
-
-        /* Patient Data Display */
-        .patient-data {
-            background: white;
-            border-radius: 16px;
-            padding: 2rem;
-            margin-bottom: 2rem;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-            border: 1px solid var(--neutral-200);
-        }
-
-        .patient-data h3 {
-            font-family: 'Poppins', sans-serif;
-            color: var(--neutral-900);
-            font-size: 1.5rem;
-            font-weight: 600;
-            margin-bottom: 1.5rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
+        .list-item:last-child {
+            border-bottom: none;
         }
 
         .patient-info {
-            background: var(--neutral-50);
-            padding: 1rem;
-            border-radius: 8px;
-            margin-bottom: 1.5rem;
-            border-left: 4px solid var(--primary-blue);
-        }
-
-        /* Data Grid */
-        .data-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            display: flex;
             gap: 1rem;
-            margin-top: 1.5rem;
-        }
-
-        .data-item {
-            background: var(--neutral-50);
-            border: 1px solid var(--neutral-200);
-            border-radius: 8px;
-            padding: 1rem;
-            transition: all 0.2s ease;
-        }
-
-        .data-item:hover {
-            transform: translateY(-2px);
-            border-color: var(--primary-blue);
-            box-shadow: 0 4px 12px rgba(30, 64, 175, 0.15);
-        }
-
-        .data-label {
-            font-weight: 600;
-            color: var(--neutral-600);
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 0.5rem;
-        }
-
-        .data-value {
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: var(--neutral-900);
-        }
-
-        .status-indicator {
-            display: inline-flex;
             align-items: center;
-            gap: 0.25rem;
-            padding: 0.25rem 0.5rem;
-            border-radius: 12px;
-            font-size: 0.75rem;
-            font-weight: 500;
         }
 
-        .status-normal {
-            background: rgba(16, 185, 129, 0.1);
-            color: var(--success-green);
-        }
-
-        .status-warning {
-            background: rgba(245, 158, 11, 0.1);
-            color: var(--warning-orange);
-        }
-
-        .status-critical {
-            background: rgba(239, 68, 68, 0.1);
-            color: var(--error-red);
-        }
-
-        /* AI Results */
-        .ai-results {
-            background: white;
-            border-radius: 16px;
-            padding: 2rem;
-            margin-bottom: 2rem;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-            border: 1px solid var(--neutral-200);
-        }
-
-        .ai-section {
-            margin-bottom: 1.5rem;
-            padding: 1rem;
-            border-radius: 8px;
-        }
-
-        .ai-section h4 {
-            color: var(--neutral-900);
-            font-weight: 600;
-            margin-bottom: 0.75rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .diagnosis-primary {
-            background: rgba(30, 64, 175, 0.05);
-            border-left: 4px solid var(--primary-blue);
-        }
-
-        .diagnosis-differential {
-            background: rgba(8, 145, 178, 0.05);
-            border-left: 4px solid var(--primary-teal);
-        }
-
-        .tests-recommended {
-            background: rgba(5, 150, 105, 0.05);
-            border-left: 4px solid var(--primary-green);
-        }
-
-        .loading-spinner {
-            display: inline-block;
-            width: 20px;
-            height: 20px;
-            border: 2px solid var(--neutral-300);
-            border-top: 2px solid var(--primary-blue);
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        .hidden { display: none; }
-
-        /* Chat Interface */
-        .chat-container {
-            display: flex;
-            flex-direction: column;
-            background: white;
-            border-radius: 16px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-            height: 600px;
-            max-width: 100%;
-            margin: 2rem 0;
-            overflow: hidden;
-        }
-
-        .chat-header {
-            background: linear-gradient(135deg, var(--primary-blue), var(--primary-teal));
-            color: white;
-            padding: 1.25rem;
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
-
-        .chat-header i {
-            font-size: 1.5rem;
-        }
-
-        .chat-messages {
-            flex: 1;
-            padding: 1.5rem;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-        }
-
-        .message {
-            max-width: 80%;
-            padding: 0.875rem 1.25rem;
-            border-radius: 12px;
-            line-height: 1.5;
-            position: relative;
-        }
-
-        .user-message {
-            align-self: flex-end;
-            background: var(--primary-blue);
-            color: white;
-            border-bottom-right-radius: 4px;
-        }
-
-        .bot-message {
-            align-self: flex-start;
-            background: var(--neutral-100);
-            color: var(--neutral-800);
-            border-bottom-left-radius: 4px;
-        }
-
-        .chat-input-container {
-            display: flex;
-            padding: 1rem;
-            border-top: 1px solid var(--neutral-200);
-            background: var(--neutral-50);
-        }
-
-        #chatInput {
-            flex: 1;
-            padding: 0.75rem 1rem;
-            border: 1px solid var(--neutral-200);
-            border-radius: 8px;
-            font-family: 'Source Sans Pro', sans-serif;
-            font-size: 1rem;
-            resize: none;
-            height: 48px;
-            transition: border-color 0.2s;
-        }
-
-        #chatInput:focus {
-            outline: none;
-            border-color: var(--primary-blue);
-            box-shadow: 0 0 0 2px rgba(30, 64, 175, 0.1);
-        }
-
-        .send-button {
-            margin-left: 0.75rem;
-            background: var(--primary-blue);
-            color: white;
-            border: none;
-            border-radius: 8px;
+        .patient-img {
             width: 48px;
             height: 48px;
+            background: var(--bg-gray);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: var(--text-gray);
+        }
+
+        .action-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid var(--border-color);
+            background: var(--white);
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            transition: background 0.2s;
+            transition: all 0.2s;
+            color: var(--text-gray);
         }
 
-        .send-button:hover {
-            background: #1e3a8a;
+        .action-btn:hover {
+            background: var(--bg-gray);
         }
 
-        .send-button:disabled {
-            background: var(--neutral-300);
-            cursor: not-allowed;
+        .action-btn.cancel:hover {
+            background: #FEE2E2;
+            color: #DC2626;
+            border-color: #FEE2E2;
         }
 
-        .typing-indicator {
-            display: flex;
-            gap: 0.5rem;
-            padding: 0.5rem 1rem;
-            background: var(--neutral-100);
-            border-radius: 8px;
-            align-self: flex-start;
-            margin-bottom: 1rem;
-        }
-
-        .typing-dot {
-            width: 8px;
-            height: 8px;
-            background: var(--neutral-400);
-            border-radius: 50%;
-            animation: bounce 1.4s infinite ease-in-out;
-        }
-
-        .typing-dot:nth-child(1) { animation-delay: 0s; }
-        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
-        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
-
-        @keyframes bounce {
-            0%, 60%, 100% { transform: translateY(0); }
-            30% { transform: translateY(-4px); }
-        }
-
-        /* Responsive Design */
-        @media (max-width: 1024px) {
-            .dashboard-grid { grid-template-columns: 1fr; }
-            .dashboard-title { font-size: 2rem; }
-        }
-
-        @media (max-width: 768px) {
-            .nav-links { display: none; }
-            .main-container { padding: 1rem; }
-            .dashboard-title { font-size: 1.75rem; }
-            .input-group { flex-direction: column; }
-            .form-input { min-width: 100%; }
-            .btn { width: 100%; }
-            .btn-group { flex-direction: column; }
+        .action-btn.confirm:hover {
+            background: #DCFCE7;
+            color: #16A34A;
+            border-color: #DCFCE7;
         }
     </style>
 </head>
+
 <body>
-    <!-- Professional Header -->
-    <header class="header">
-        <div class="header-container">
-            <div class="logo-section">
-                <div class="logo-icon">
-                    <i class="fas fa-heartbeat"></i>
-                </div>
-                <div class="logo-text">
-                    <div class="logo-title">MedCore AI</div>
-                    <div class="logo-subtitle">Doctor Dashboard</div>
-                </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <a href="/" class="logo"
+            style="text-decoration: none; padding: 0 2rem; display: flex; align-items: center; gap: 0.75rem; margin-bottom: 3rem;">
+            <div
+                style="width: 32px; height: 32px; background: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700;">
+                M</div>
+            <div>
+                <div style="font-size: 1.25rem; font-weight: 700; color: var(--text-main);">MediPilot</div>
+                <div style="font-size: 0.65rem; color: var(--primary); font-weight: 600; letter-spacing: 1px;">DOCTOR
+                    DASHBOARD</div>
             </div>
-            <nav class="nav-links">
-                <a href="/">Home</a>
-                <a href="/patient">Patient Portal</a>
-                <a href="#analytics">Analytics</a>
-                <a href="#support">Support</a>
-            </nav>
-        </div>
-    </header>
+        </a>
+        <a href="#" class="nav-item active">
+            <i class="fas fa-home"></i> Dashboard
+        </a>
+        <a href="#" class="nav-item">
+            <i class="fas fa-calendar-alt"></i> Appointments
+        </a>
+        <a href="#" class="nav-item">
+            <i class="fas fa-video"></i> Video Requests
+        </a>
+        <a href="#" class="nav-item">
+            <i class="fas fa-user-injured"></i> My Patients
+        </a>
+    </div>
 
     <!-- Main Content -->
-    <div class="main-container">
-        <!-- Breadcrumb -->
-        <div class="breadcrumb">
-            <a href="/">Home</a>
-            <i class="fas fa-chevron-right"></i>
-            <span>Doctor Dashboard</span>
+    <div class="main-content">
+        <div class="header">
+            <h1>Overview</h1>
+            <div style="display: flex; align-items: center; gap: 2rem;">
+                <div style="text-align: right;">
+                    <div style="font-weight: 600;">Dr. {{ user.username }}</div>
+                    <div style="font-size: 0.85rem; color: var(--text-gray);">Online</div>
+                </div>
+                <img src="https://ui-avatars.com/api/?name={{ user.username }}&background=5F6FFF&color=fff"
+                    style="width: 40px; height: 40px; border-radius: 50%;">
+                <a href="{{ url_for('logout') }}" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </div>
         </div>
 
-        <!-- Dashboard Header -->
-        <div class="dashboard-header">
-            <h1 class="dashboard-title">Medical Intelligence Dashboard</h1>
-            <p class="dashboard-subtitle">
-                Advanced AI-powered patient analysis, clinical decision support, and comprehensive medical data management
-            </p>
-        </div>
-
-        <!-- Dashboard Grid -->
-        <div class="dashboard-grid">
-            <!-- Patient Lookup Card -->
-            <div class="dashboard-card">
-                <div class="card-header">
-                    <div class="card-icon">
-                        <i class="fas fa-search"></i>
-                    </div>
-                    <h3 class="card-title">Patient Lookup</h3>
-                </div>
-                <div class="input-group">
-                    <input type="text" id="patientId" class="form-input" placeholder="Enter Patient ID (e.g., P12345)" value="P12345">
-                    <button onclick="getPatientData()" class="btn btn-primary">
-                        <i class="fas fa-user"></i>
-                        Get Patient Data
-                    </button>
-                </div>
-                <div class="btn-group">
-                    <button onclick="getAllPatients()" class="btn btn-secondary">
-                        <i class="fas fa-users"></i>
-                        All Patients
-                    </button>
+        <!-- Metrics -->
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-icon"><i class="fas fa-calendar-check"></i></div>
+                <div>
+                    <div style="font-size: 2rem; font-weight: 600;">{{ appointments|length }}</div>
+                    <div style="color: var(--text-gray);">Total Appointments</div>
                 </div>
             </div>
-
-            <!-- AI Analysis Card -->
-            <div class="dashboard-card">
-                <div class="card-header">
-                    <div class="card-icon">
-                        <i class="fas fa-brain"></i>
-                    </div>
-                    <h3 class="card-title">AI Medical Analysis</h3>
+            <div class="metric-card">
+                <div class="metric-icon"><i class="fas fa-user-injured"></i></div>
+                <div>
+                    <div style="font-size: 2rem; font-weight: 600;">{{ requests|length }}</div>
+                    <div style="color: var(--text-gray);">Pending Requests</div>
                 </div>
-                <div class="btn-group">
-                    <button onclick="startAIConsultation()" class="btn btn-primary">
-                        <i class="fas fa-stethoscope"></i>
-                        AI Consultation
-                    </button>
-                    <button onclick="getClinicalInsights()" class="btn btn-primary">
-                        <i class="fas fa-microscope"></i>
-                        Clinical Insights
-                    </button>
-                </div>
-                <div class="btn-group" style="margin-top: 1rem;">
-                    <button onclick="getPatientComparison()" class="btn btn-secondary">
-                        <i class="fas fa-chart-line"></i>
-                        Compare History
-                    </button>
+            </div>
+            <div class="metric-card">
+                <div class="metric-icon"><i class="fas fa-wallet"></i></div>
+                <div>
+                    <div style="font-size: 2rem; font-weight: 600;">$0</div>
+                    <div style="color: var(--text-gray);">Total Earnings</div>
                 </div>
             </div>
         </div>
 
-        <!-- Video Call Requests & Scheduling Section -->
-        <div class="dashboard-grid" style="margin-bottom: 2rem;">
-            <!-- Video Call Requests Card -->
-            <div class="dashboard-card">
-                <div class="card-header">
-                    <div class="card-icon">
-                        <i class="fas fa-video"></i>
+        <!-- Latest Appointments -->
+        <h2 class="section-title">Latest Appointments</h2>
+        <div class="card">
+            {% if appointments %}
+            {% for apt in appointments %}
+            <div class="list-item">
+                <div class="patient-info">
+                    <div class="patient-img">
+                        {{ apt.patient_name[0]|upper }}
                     </div>
-                    <h3 class="card-title">Video Call Requests</h3>
-                    <span id="notificationBadge" class="status-indicator status-critical" style="margin-left: auto; display: none;">
-                        <i class="fas fa-bell"></i>
-                        <span id="notificationCount">0</span> New
-                    </span>
+                    <div>
+                        <div style="font-weight: 600;">{{ apt.patient_name }}</div>
+                        <div style="font-size: 0.85rem; color: var(--text-gray);">Booking for {{ apt.appointment_date }}
+                            @ {{ apt.appointment_time }}</div>
+                    </div>
                 </div>
-                <button onclick="loadVideoCallRequests()" class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;">
-                    <i class="fas fa-sync"></i>
-                    Refresh Requests
-                </button>
-                <div id="videoCallRequestsList" style="max-height: 400px; overflow-y: auto;">
-                    <div style="text-align: center; padding: 2rem; color: var(--neutral-500);">
-                        <i class="fas fa-video" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.3;"></i>
-                        <p>No pending video call requests</p>
+
+                <div style="display: flex; gap: 2rem; align-items: center;">
+                    {% if apt.status == 'scheduled' %}
+                    <span
+                        style="background: var(--primary-light); color: var(--primary); padding: 0.25rem 0.75rem; border-radius: 99px; font-size: 0.75rem; font-weight: 600;">Scheduled</span>
+                    {% else %}
+                    <span
+                        style="background: #E5E7EB; color: var(--text-gray); padding: 0.25rem 0.75rem; border-radius: 99px; font-size: 0.75rem; font-weight: 600;">{{
+                        apt.status }}</span>
+                    {% endif %}
+
+                    <div style="display: flex; gap: 0.5rem;">
+                        <form action="{{ url_for('doctor_appointment_action', action='cancel', apt_id=apt.id) }}"
+                            method="POST" style="margin: 0;">
+                            <button type="submit" class="action-btn cancel" title="Cancel Appointment">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </form>
+                        <form action="{{ url_for('doctor_appointment_action', action='confirm', apt_id=apt.id) }}"
+                            method="POST" style="margin: 0;">
+                            <button type="submit" class="action-btn confirm" title="Mark Complete">
+                                <i class="fas fa-check"></i>
+                            </button>
+                        </form>
+                        <button type="button" class="action-btn" title="Prescribe Medicine"
+                            style="color: var(--primary); border-color: var(--primary);"
+                            onclick="openPrescribeModal('{{ apt.patient_id }}')">
+                            <i class="fas fa-pills"></i>
+                        </button>
                     </div>
                 </div>
             </div>
+            {% endfor %}
+            {% else %}
+            <div style="padding: 3rem; text-align: center; color: var(--text-gray);">
+                No appointments found.
+            </div>
+            {% endif %}
+        </div>
 
-            <!-- Schedule Appointment Card -->
-            <div class="dashboard-card">
-                <div class="card-header">
-                    <div class="card-icon">
-                        <i class="fas fa-calendar-plus"></i>
+        <!-- Video Requests -->
+        {% if requests %}
+        <h2 class="section-title" style="margin-top: 3rem;">Video Call Requests</h2>
+        <div class="card">
+            {% for req in requests %}
+            <div class="list-item" id="vc-item-{{ req.id }}">
+                <div class="patient-info">
+                    <div class="metric-icon" style="width: 40px; height: 40px; font-size: 1rem;"><i
+                            class="fas fa-video"></i></div>
+                    <div>
+                        <div style="font-weight: 600;">{{ req.patient_name }}</div>
+                        <div style="font-size: 0.85rem; color: var(--text-gray);">Reason: {{ req.reason }}</div>
+                        {% if req.meeting_link %}
+                        <div style="font-size: 0.8rem; margin-top: 0.5rem;">
+                            <a href="{{ req.meeting_link }}" target="_blank"
+                                style="color: var(--primary); text-decoration: none;">
+                                <i class="fas fa-link"></i> {{ req.meeting_link }}
+                            </a>
+                        </div>
+                        {% endif %}
                     </div>
-                    <h3 class="card-title">Schedule Appointment</h3>
                 </div>
-                <form id="scheduleForm" style="display: flex; flex-direction: column; gap: 1rem;">
-                    <div class="form-group" style="margin: 0;">
-                        <label class="form-label" style="margin-bottom: 0.5rem;">Patient ID *</label>
-                        <input type="text" id="schedulePatientId" class="form-input" required placeholder="Enter Patient ID">
-                    </div>
-                    <div class="form-group" style="margin: 0;">
-                        <label class="form-label" style="margin-bottom: 0.5rem;">Date *</label>
-                        <input type="date" id="scheduleDate" class="form-input" required>
-                    </div>
-                    <div class="form-group" style="margin: 0;">
-                        <label class="form-label" style="margin-bottom: 0.5rem;">Time *</label>
-                        <input type="time" id="scheduleTime" class="form-input" required>
-                    </div>
-                    <div class="form-group" style="margin: 0;">
-                        <label class="form-label" style="margin-bottom: 0.5rem;">Duration (minutes)</label>
-                        <select id="scheduleDuration" class="form-input">
-                            <option value="15">15 minutes</option>
-                            <option value="30" selected>30 minutes</option>
-                            <option value="45">45 minutes</option>
-                            <option value="60">60 minutes</option>
-                        </select>
-                    </div>
-                    <div class="form-group" style="margin: 0;">
-                        <label class="form-label" style="margin-bottom: 0.5rem;">Notes</label>
-                        <textarea id="scheduleNotes" class="form-input" rows="3" placeholder="Add any notes for the appointment..."></textarea>
-                    </div>
-                    <button type="submit" class="btn btn-primary" style="width: 100%;">
-                        <i class="fas fa-calendar-check"></i>
-                        Schedule Appointment
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                    {% if req.status == 'pending' %}
+                    <button type="button" class="btn-logout" style="background: var(--primary); color: white;"
+                        onclick="startVideoCall('{{ req.id }}')">
+                        <i class="fas fa-video"></i> Start Call
                     </button>
-                </form>
+                    {% elif req.status == 'in-progress' %}
+                    <a href="{{ req.meeting_link }}" target="_blank" class="btn-logout"
+                        style="background: #16A34A; color: white; text-decoration: none;">
+                        <i class="fas fa-phone"></i> Join Call
+                    </a>
+                    <form action="{{ url_for('doctor_video_action', action='end', req_id=req.id) }}" method="POST"
+                        style="margin: 0;">
+                        <button type="submit" class="btn-logout">
+                            <i class="fas fa-phone-slash"></i> End
+                        </button>
+                    </form>
+                    {% else %}
+                    <span style="color: var(--text-gray); font-size: 0.85rem;">{{ req.status }}</span>
+                    {% endif %}
+                </div>
             </div>
+            {% endfor %}
         </div>
+        {% endif %}
 
-        <!-- All Appointments View -->
-        <div class="dashboard-card" style="margin-bottom: 2rem;">
-            <div class="card-header">
-                <div class="card-icon">
-                    <i class="fas fa-calendar-alt"></i>
-                </div>
-                <h3 class="card-title">All Scheduled Appointments</h3>
-                <button onclick="loadAllAppointments()" class="btn btn-secondary" style="margin-left: auto;">
-                    <i class="fas fa-sync"></i>
-                    Refresh
-                </button>
-            </div>
-            <div id="allAppointmentsList" style="display: grid; gap: 1rem; margin-top: 1rem;">
-                <div style="text-align: center; padding: 2rem; color: var(--neutral-500);">
-                    <i class="fas fa-calendar" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.3;"></i>
-                    <p>Click "Refresh" to load appointments</p>
-                </div>
-            </div>
-        </div>
+    </div>
 
-        <!-- Send Prescription to Pharmacy -->
-        <div class="dashboard-card" style="margin-bottom: 2rem;">
-            <div class="card-header">
-                <div class="card-icon">
-                    <i class="fas fa-prescription"></i>
-                </div>
-                <h3 class="card-title">Send Prescription to Pharmacy</h3>
+    <!-- Prescribe Modal -->
+    <div id="prescribeModal"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+        <div style="background: white; padding: 2rem; border-radius: 12px; width: 100%; max-width: 500px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2 style="font-size: 1.25rem;">Prescribe Medicine</h2>
+                <button onclick="closePrescribeModal()"
+                    style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
             </div>
-            <form id="prescriptionForm" style="display: grid; gap: 1.5rem;">
-                <div class="form-group" style="margin: 0;">
-                    <label class="form-label" style="margin-bottom: 0.5rem;">Patient ID *</label>
-                    <input type="text" id="rxPatientId" class="form-input" required placeholder="Enter Patient ID">
+
+            <form id="prescribeForm">
+                <input type="hidden" id="prescribePatientId" />
+
+                <div style="margin-bottom: 1rem;">
+                    <label
+                        style="display: block; margin-bottom: 0.5rem; color: var(--text-gray); font-size: 0.9rem;">Medicines
+                        (comma-separated)</label>
+                    <textarea id="prescribeMedicines" rows="3"
+                        style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; font-family: inherit;"
+                        placeholder="Amoxicillin 500mg, Paracetamol" required></textarea>
                 </div>
-                
-                <div class="form-group" style="margin: 0;">
-                    <label class="form-label" style="margin-bottom: 0.5rem;">Priority *</label>
-                    <select id="rxPriority" class="form-input">
+
+                <div style="margin-bottom: 1rem;">
+                    <label
+                        style="display: block; margin-bottom: 0.5rem; color: var(--text-gray); font-size: 0.9rem;">Notes
+                        / Instructions</label>
+                    <textarea id="prescribeNotes" rows="2"
+                        style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; font-family: inherit;"
+                        placeholder="Take after meals"></textarea>
+                </div>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <label
+                        style="display: block; margin-bottom: 0.5rem; color: var(--text-gray); font-size: 0.9rem;">Priority</label>
+                    <select id="prescribePriority"
+                        style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; font-family: inherit;">
                         <option value="normal">Normal</option>
-                        <option value="high">High</option>
                         <option value="urgent">Urgent</option>
                     </select>
                 </div>
 
-                <div style="border: 2px dashed var(--neutral-300); border-radius: 8px; padding: 1.5rem; background: var(--neutral-50);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                        <h4 style="margin: 0; color: var(--neutral-900);">
-                            <i class="fas fa-pills"></i>
-                            Medicines
-                        </h4>
-                        <button type="button" onclick="addMedicineField()" class="btn btn-secondary btn-sm">
-                            <i class="fas fa-plus"></i>
-                            Add Medicine
-                        </button>
-                    </div>
-                    <div id="medicinesContainer">
-                        <!-- Medicine fields will be added here -->
-                    </div>
-                </div>
-
-                <div class="form-group" style="margin: 0;">
-                    <label class="form-label" style="margin-bottom: 0.5rem;">Special Instructions / Notes</label>
-                    <textarea id="rxNotes" class="form-input" rows="3" placeholder="Any special instructions for the pharmacist..."></textarea>
-                </div>
-
-                <div style="display: flex; gap: 1rem;">
-                    <button type="submit" class="btn btn-primary" style="flex: 1;">
-                        <i class="fas fa-paper-plane"></i>
-                        Send to Pharmacy
-                    </button>
-                    <button type="button" onclick="sendPharmacyMessage()" class="btn btn-secondary">
-                        <i class="fas fa-comment"></i>
-                        Send Message
-                    </button>
-                </div>
+                <button type="submit"
+                    style="width: 100%; padding: 0.75rem; background: var(--primary); color: white; border: none; border-radius: 8px; font-weight: 500; cursor: pointer;">Send
+                    to Pharmacy</button>
             </form>
-        </div>
-
-        <!-- Patient Data Display -->
-        <div id="patientData" class="patient-data hidden">
-            <h3>
-                <i class="fas fa-user-injured"></i>
-                Patient Medical Records
-            </h3>
-            <div id="patientInfo" class="patient-info"></div>
-            <div class="data-grid" id="dataGrid"></div>
-        </div>
-
-        <!-- Comparison Chart -->
-        <div id="comparisonChart" class="patient-data hidden">
-            <h3>
-                <i class="fas fa-chart-area"></i>
-                Patient History Comparison
-            </h3>
-            <div id="chartContainer" style="text-align: center; padding: 1rem;"></div>
-        </div>
-
-        <!-- AI Results -->
-        <div id="aiResults" class="ai-results hidden">
-            <h3>
-                <i class="fas fa-robot"></i>
-                AI Medical Analysis
-            </h3>
-            <div id="aiContent"></div>
-        </div>
-
-        <!-- AI Chat Assistant -->
-        <div class="dashboard-card" id="aiChatCard" style="margin-top: 2rem;">
-            <div class="card-header">
-                <div class="card-icon">
-                    <i class="fas fa-comment-medical"></i>
-                </div>
-                <h3 class="card-title">AI Medical Assistant</h3>
-            </div>
-            <div class="chat-container">
-                <div class="chat-header" style="justify-content: space-between;">
-                    <div style="display:flex; align-items:center; gap:0.75rem;">
-                        <i class="fas fa-robot"></i>
-                        <div>
-                            <div style="font-weight: 600;">MedCore AI Assistant</div>
-                            <div style="font-size: 0.75rem; opacity: 0.9;">Ask about patient data or general medical questions</div>
-                        </div>
-                    </div>
-                    <div style="display:flex; align-items:center; gap:0.5rem;">
-                        <label for="generalAiToggle" style="font-size:0.8rem; opacity:0.9;">General AI</label>
-                        <input type="checkbox" id="generalAiToggle" title="Enable general AI (requires GEMINI_API_KEY)" checked />
-                    </div>
-                </div>
-                <div class="chat-messages" id="chatMessages">
-                    <div class="message bot-message">
-                        Hello! I'm your AI medical assistant. I can help you analyze patient data, explain medical terms, and provide clinical insights. How can I assist you today?
-                    </div>
-                </div>
-                <!-- Quick Actions -->
-                <div id="chatQuickActions" style="display:flex; gap:0.5rem; padding:0.75rem 1rem; border-top:1px dashed var(--neutral-200); background: var(--neutral-50);">
-                    <button class="btn btn-secondary" data-msg="patient summary" style="padding:0.5rem 0.75rem;">
-                        <i class="fas fa-id-card"></i> Summary
-                    </button>
-                    <button class="btn btn-secondary" data-msg="diagnosis" style="padding:0.5rem 0.75rem;">
-                        <i class="fas fa-stethoscope"></i> Diagnoses
-                    </button>
-                    <button class="btn btn-secondary" data-msg="clinical insights" style="padding:0.5rem 0.75rem;">
-                        <i class="fas fa-microscope"></i> Insights
-                    </button>
-                    <button class="btn btn-secondary" data-msg="recommended tests" style="padding:0.5rem 0.75rem;">
-                        <i class="fas fa-vials"></i> Tests
-                    </button>
-                    <button class="btn btn-secondary" data-msg="precautions and red flags" style="padding:0.5rem 0.75rem;">
-                        <i class="fas fa-exclamation-circle"></i> Precautions
-                    </button>
-                </div>
-                <div class="chat-input-container">
-                    <textarea id="chatInput" placeholder="Type your question about the patient..." rows="1"></textarea>
-                    <button class="send-button" id="sendButton" onclick="sendMessage()">
-                        <i class="fas fa-paper-plane"></i>
-                    </button>
-                </div>
-            </div>
-            <div style="margin-top: 1rem; font-size: 0.8rem; color: var(--neutral-500);">
-                <i class="fas fa-info-circle"></i> I can access the current patient's data to provide relevant insights and analysis.
-            </div>
         </div>
     </div>
 
-    <!-- Professional Footer -->
-    <footer style="background: var(--neutral-900); color: var(--neutral-300); padding: 3rem 0 2rem; margin-top: 4rem;">
-        <div style="max-width: 1400px; margin: 0 auto; padding: 0 2rem;">
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-bottom: 2rem;">
-                <div>
-                    <h3 style="color: white; font-weight: 600; margin-bottom: 1rem;">MedCore AI</h3>
-                    <p style="line-height: 1.6;">Professional medical intelligence platform providing AI-powered healthcare solutions for medical professionals and institutions.</p>
-                </div>
-                <div>
-                    <h3 style="color: white; font-weight: 600; margin-bottom: 1rem;">Doctor Tools</h3>
-                    <p><a href="#patient-lookup" style="color: var(--neutral-400); text-decoration: none;">Patient Data Lookup</a></p>
-                    <p><a href="#ai-consultation" style="color: var(--neutral-400); text-decoration: none;">AI Medical Consultation</a></p>
-                    <p><a href="#clinical-insights" style="color: var(--neutral-400); text-decoration: none;">Clinical Decision Support</a></p>
-                </div>
-                <div>
-                    <h3 style="color: white; font-weight: 600; margin-bottom: 1rem;">Analytics & Reports</h3>
-                    <p><a href="#patient-comparison" style="color: var(--neutral-400); text-decoration: none;">Patient History Analysis</a></p>
-                    <p><a href="#trends" style="color: var(--neutral-400); text-decoration: none;">Medical Trends</a></p>
-                    <p><a href="#outcomes" style="color: var(--neutral-400); text-decoration: none;">Treatment Outcomes</a></p>
-                </div>
-            </div>
-            <div style="border-top: 1px solid var(--neutral-800); padding-top: 2rem; text-align: center; color: var(--neutral-500);">
-                <p>&copy; 2024 MedCore AI. All rights reserved. | Professional Medical Intelligence Platform</p>
-            </div>
-        </div>
-    </footer>
-
     <script>
-        function getPatientData() {
-            const patientId = document.getElementById('patientId').value;
-            if (!patientId) return;
-            
-            fetch(`/get_patient_data/${patientId}`)
-                .then(response => response.json())
-                .then(data => {
-                    displayPatientData(data, patientId);
-                })
-                .catch(error => console.error('Error:', error));
+        function openPrescribeModal(patientId) {
+            document.getElementById('prescribePatientId').value = patientId;
+            document.getElementById('prescribeModal').style.display = 'flex';
         }
 
-        function displayPatientData(data, patientId) {
-            console.log('Displaying patient data:', data);
-            
-            const patientDataDiv = document.getElementById('patientData');
-            const patientInfo = document.getElementById('patientInfo');
-            const dataGrid = document.getElementById('dataGrid');
-            
-            // Handle array response (API returns array)
-            let patientData = Array.isArray(data) ? data[0] : data;
-            
-            // Store patient data globally for the chat
-            currentPatientData = patientData;
-            
-            patientInfo.innerHTML = `
-                <div style="display: flex; align-items: center; gap: 0.5rem; color: var(--neutral-700); font-weight: 600;">
-                    <i class="fas fa-id-badge" style="color: var(--primary-blue);"></i>
-                    <strong>Patient ID:</strong> ${patientId}
-                </div>
-                <div style="margin-top: 0.5rem; color: var(--neutral-600); font-size: 0.875rem;">
-                    Last updated: ${new Date().toLocaleDateString()} at ${new Date().toLocaleTimeString()}
-                </div>
-            `;
-            
-            // Helper function to get status indicator
-            function getVitalStatus(value, type) {
-                if (!value || value === 'N/A') return '';
-                
-                let status = 'normal';
-                if (type === 'bp') {
-                    const [systolic] = value.split('/').map(Number);
-                    if (systolic > 140) status = 'critical';
-                    else if (systolic > 120) status = 'warning';
-                } else if (type === 'hr') {
-                    const hr = Number(value);
-                    if (hr > 100 || hr < 60) status = 'warning';
-                    if (hr > 120 || hr < 50) status = 'critical';
-                } else if (type === 'spo2') {
-                    const spo2 = Number(value);
-                    if (spo2 < 95) status = 'critical';
-                    else if (spo2 < 98) status = 'warning';
-                }
-                
-                const icons = { normal: 'check-circle', warning: 'exclamation-triangle', critical: 'exclamation-circle' };
-                return `<span class="status-indicator status-${status}"><i class="fas fa-${icons[status]}"></i></span>`;
-            }
-            
-            dataGrid.innerHTML = `
-                <div class="data-item">
-                    <div class="data-label"><i class="fas fa-notes-medical"></i> Current Symptoms</div>
-                    <div class="data-value">${patientData.symptoms || 'No symptoms recorded'}</div>
-                </div>
-                <div class="data-item">
-                    <div class="data-label"><i class="fas fa-heartbeat"></i> Blood Pressure</div>
-                    <div class="data-value">
-                        ${patientData.vitals?.bp || 'N/A'} mmHg
-                        ${getVitalStatus(patientData.vitals?.bp, 'bp')}
-                    </div>
-                </div>
-                <div class="data-item">
-                    <div class="data-label"><i class="fas fa-heart"></i> Heart Rate</div>
-                    <div class="data-value">
-                        ${patientData.vitals?.hr || 'N/A'} ${patientData.vitals?.hr ? 'bpm' : ''}
-                        ${getVitalStatus(patientData.vitals?.hr, 'hr')}
-                    </div>
-                </div>
-                <div class="data-item">
-                    <div class="data-label"><i class="fas fa-lungs"></i> Oxygen Saturation</div>
-                    <div class="data-value">
-                        ${patientData.vitals?.spo2 || 'N/A'}${patientData.vitals?.spo2 ? '%' : ''}
-                        ${getVitalStatus(patientData.vitals?.spo2, 'spo2')}
-                    </div>
-                </div>
-                <div class="data-item">
-                    <div class="data-label"><i class="fas fa-wave-square"></i> ECG Results</div>
-                    <div class="data-value">${patientData.lab_results?.ecg || 'No ECG data'}</div>
-                </div>
-                <div class="data-item">
-                    <div class="data-label"><i class="fas fa-vial"></i> Troponin Level</div>
-                    <div class="data-value">${patientData.lab_results?.troponin || 'N/A'} ${patientData.lab_results?.troponin ? 'ng/mL' : ''}</div>
-                </div>
-                <div class="data-item">
-                    <div class="data-label"><i class="fas fa-flask"></i> Cholesterol</div>
-                    <div class="data-value">${patientData.lab_results?.cholesterol || 'N/A'} ${patientData.lab_results?.cholesterol ? 'mg/dL' : ''}</div>
-                </div>
-            `;
-            
-            patientDataDiv.classList.remove('hidden');
-            patientDataDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        function closePrescribeModal() {
+            document.getElementById('prescribeModal').style.display = 'none';
+            document.getElementById('prescribeForm').reset();
         }
 
-        function getAllPatients() {
-            fetch('/get_all_patients')
-                .then(response => response.json())
-                .then(data => {
-                    console.log('All patients:', data);
-                })
-                .catch(error => console.error('Error:', error));
-        }
-
-        // ---- AI Chat: Global State ----
-        let currentPatientData = null;
-
-        // ---- AI Chat: Helpers ----
-        function addMessage(text, sender, isHtml=false) {
-            const messagesContainer = document.getElementById('chatMessages');
-            if (!messagesContainer) return;
-            const messageDiv = document.createElement('div');
-            messageDiv.className = `message ${sender}-message`;
-            if (isHtml) {
-                messageDiv.innerHTML = text;
-            } else {
-                messageDiv.textContent = text;
-            }
-            messagesContainer.appendChild(messageDiv);
-            messagesContainer.scrollTop = messagesContainer.scrollHeight;
-        }
-
-        function addStructuredMessage(structured) {
-            if (!structured) return false;
-            const parts = [];
-            if (structured.summary) {
-                parts.push(`<div style="margin-bottom: 0.5rem; font-weight:600; color: var(--neutral-800);">${structured.summary}</div>`);
-            }
-            if (structured.vitals && (structured.vitals.bp || structured.vitals.hr || structured.vitals.spo2)) {
-                parts.push(`
-                    <div style="background: var(--neutral-50); border:1px solid var(--neutral-200); padding:0.75rem; border-radius:8px; margin-bottom:0.5rem;">
-                        <div style="font-weight:600; margin-bottom:0.25rem; color:var(--primary-blue);"><i class="fas fa-heartbeat"></i> Vitals</div>
-                        <div style="color:var(--neutral-700);">
-                            ${structured.vitals.bp ? `<div>• BP: ${structured.vitals.bp} mmHg</div>` : ''}
-                            ${structured.vitals.hr ? `<div>• HR: ${structured.vitals.hr} bpm</div>` : ''}
-                            ${structured.vitals.spo2 ? `<div>• SpO2: ${structured.vitals.spo2}%</div>` : ''}
-                        </div>
-                    </div>
-                `);
-            }
-            if (structured.labs && (structured.labs.ecg || structured.labs.troponin || structured.labs.cholesterol)) {
-                parts.push(`
-                    <div style="background: var(--neutral-50); border:1px solid var(--neutral-200); padding:0.75rem; border-radius:8px; margin-bottom:0.5rem;">
-                        <div style="font-weight:600; margin-bottom:0.25rem; color:var(--primary-teal);"><i class="fas fa-vial"></i> Labs</div>
-                        <div style="color:var(--neutral-700);">
-                            ${structured.labs.ecg ? `<div>• ECG: ${structured.labs.ecg}</div>` : ''}
-                            ${structured.labs.troponin ? `<div>• Troponin: ${structured.labs.troponin} ng/mL</div>` : ''}
-                            ${structured.labs.cholesterol ? `<div>• Cholesterol: ${structured.labs.cholesterol} mg/dL</div>` : ''}
-                        </div>
-                    </div>
-                `);
-            }
-            if (structured.diagnoses && structured.diagnoses.length) {
-                parts.push(`
-                    <div style="background: rgba(8,145,178,0.06); border-left:4px solid var(--primary-teal); padding:0.75rem; border-radius:6px; margin-bottom:0.5rem;">
-                        <div style="font-weight:700; margin-bottom:0.25rem; color:var(--primary-teal);"><i class="fas fa-stethoscope"></i> Possible Diagnoses</div>
-                        <div style="display:flex; flex-direction:column; gap:0.5rem;">
-                            ${structured.diagnoses.map(d => `
-                                <div style='background:white; border:1px solid var(--neutral-200); padding:0.5rem 0.75rem; border-radius:6px;'>
-                                    <div style='display:flex; align-items:center; justify-content:space-between;'>
-                                        <strong style='color:var(--neutral-800);'>${d.condition}</strong>
-                                        <span style='font-size:0.8rem; color:var(--neutral-600);'>${d.confidence} confidence</span>
-                                    </div>
-                                    ${d.reasoning ? `<div style='margin-top:0.25rem; color:var(--neutral-700); font-size:0.9rem;'>${d.reasoning}</div>` : ''}
-                                </div>
-                            `).join('')}
-                        </div>
-                    </div>
-                `);
-            }
-            if (structured.insights && structured.insights.notes && structured.insights.notes.length) {
-                parts.push(`
-                    <div style="background: rgba(30, 64, 175, 0.05); border-left:4px solid var(--primary-blue); padding:0.75rem; border-radius:6px; margin-bottom:0.5rem;">
-                        <div style="font-weight:600; margin-bottom:0.25rem; color:var(--primary-blue);"><i class="fas fa-microscope"></i> Clinical Insights</div>
-                        <ul style="margin:0; padding-left:1.25rem; color:var(--neutral-700);">
-                            ${structured.insights.notes.map(n => `<li>${n}</li>`).join('')}
-                        </ul>
-                    </div>
-                `);
-            }
-            if (structured.tests && structured.tests.length) {
-                parts.push(`
-                    <div style="background: rgba(5,150,105,0.06); border-left:4px solid var(--primary-green); padding:0.75rem; border-radius:6px; margin-bottom:0.5rem;">
-                        <div style="font-weight:600; margin-bottom:0.25rem; color:var(--primary-green);"><i class="fas fa-vials"></i> Recommended Tests</div>
-                        <ul style="margin:0; padding-left:1.25rem; color:var(--neutral-700);">
-                            ${structured.tests.map(t => `<li><strong>${t.test}</strong> - ${t.reason}${t.urgency ? ` <span style='color:var(--error-red);'>(${t.urgency})</span>` : ''}</li>`).join('')}
-                        </ul>
-                    </div>
-                `);
-            }
-            if (structured.precautions && structured.precautions.length) {
-                parts.push(`
-                    <div style="background: rgba(245,158,11,0.08); border-left:4px solid var(--warning-orange); padding:0.75rem; border-radius:6px; margin-bottom:0.5rem;">
-                        <div style="font-weight:600; margin-bottom:0.25rem; color:var(--warning-orange);"><i class="fas fa-user-shield"></i> Precautions</div>
-                        <ul style="margin:0; padding-left:1.25rem; color:var(--neutral-700);">
-                            ${structured.precautions.map(p => `<li>${p}</li>`).join('')}
-                        </ul>
-                    </div>
-                `);
-            }
-            if (structured.red_flags && structured.red_flags.length) {
-                parts.push(`
-                    <div style="background: rgba(239,68,68,0.08); border-left:4px solid var(--error-red); padding:0.75rem; border-radius:6px; margin-bottom:0.5rem;">
-                        <div style="font-weight:700; margin-bottom:0.25rem; color:var(--error-red);"><i class="fas fa-exclamation-triangle"></i> Red Flags</div>
-                        <ul style="margin:0; padding-left:1.25rem; color:var(--error-red);">
-                            ${structured.red_flags.map(r => `<li>${r}</li>`).join('')}
-                        </ul>
-                    </div>
-                `);
-            }
-            if (parts.length) {
-                addMessage(parts.join(''), 'bot', true);
-                return true;
-            }
-            return false;
-        }
-
-        function showTypingIndicator() {
-            const messagesContainer = document.getElementById('chatMessages');
-            if (!messagesContainer) return;
-            const typingDiv = document.createElement('div');
-            typingDiv.id = 'typingIndicator';
-            typingDiv.className = 'typing-indicator';
-            typingDiv.innerHTML = `
-                <div class="typing-dot"></div>
-                <div class="typing-dot"></div>
-                <div class="typing-dot"></div>
-            `;
-            messagesContainer.appendChild(typingDiv);
-            messagesContainer.scrollTop = messagesContainer.scrollHeight;
-        }
-
-        function hideTypingIndicator() {
-            const typingIndicator = document.getElementById('typingIndicator');
-            if (typingIndicator) typingIndicator.remove();
-        }
-
-        // ---- AI Chat: Send ----
-        function sendMessage() {
-            const input = document.getElementById('chatInput');
-            if (!input) return;
-            const message = input.value.trim();
-            if (!message) return;
-
-            // Add user message and clear input
-            addMessage(message, 'user');
-            input.value = '';
-
-            // Show typing indicator
-            showTypingIndicator();
-
-            // Patient context
-            const patientId = document.getElementById('patientId')?.value || '';
-
-            const payload = {
-                message: message,
-                patientId: patientId,
-                patientData: currentPatientData || {},
-                generalAi: document.getElementById('generalAiToggle')?.checked || false
-            };
-
-            fetch('/api/doctor-chat', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            })
-            .then(res => res.json())
-            .then(data => {
-                hideTypingIndicator();
-                if (data && data.structured) {
-                    // Render structured insights inside chat
-                    const rendered = addStructuredMessage(data.structured);
-                    if (!rendered && data.response) {
-                        addMessage(data.response, 'bot');
-                    }
-                } else if (data && data.response) {
-                    addMessage(data.response, 'bot');
-                } else if (data && data.error) {
-                    addMessage(`Error: ${data.error}`, 'bot');
-                } else {
-                    addMessage("I'm sorry, I couldn't process that. Please try again.", 'bot');
-                }
-            })
-            .catch(err => {
-                console.error('Chat error:', err);
-                hideTypingIndicator();
-                addMessage("Network error while sending message. Please check the server.", 'bot');
-            });
-        }
-
-        // ---- AI Chat: Input handlers ----
-        setTimeout(() => {
-            const input = document.getElementById('chatInput');
-            if (!input) return;
-            input.addEventListener('keypress', function(e) {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault();
-                    sendMessage();
-                }
-            });
-            input.addEventListener('input', function() {
-                this.style.height = 'auto';
-                this.style.height = (this.scrollHeight) + 'px';
-            });
-            // Quick actions
-            const qa = document.getElementById('chatQuickActions');
-            if (qa) {
-                qa.addEventListener('click', (e) => {
-                    const btn = e.target.closest('button[data-msg]');
-                    if (!btn) return;
-                    const val = btn.getAttribute('data-msg');
-                    const inputEl = document.getElementById('chatInput');
-                    inputEl.value = val;
-                    sendMessage();
-                });
-            }
-        }, 0);
-
-        function getPatientComparison() {
-            const patientId = document.getElementById('patientId').value;
-            if (!patientId) return;
-            
-            fetch(`/patient_compare_plot/${patientId}`)
-                .then(response => response.json())
-                .then(data => {
-                    const chartDiv = document.getElementById('comparisonChart');
-                    const chartContainer = document.getElementById('chartContainer');
-                    chartContainer.innerHTML = `<img src="data:image/png;base64,${data.image}" style="max-width:100%; border-radius: 1rem;">`;
-                    chartDiv.classList.remove('hidden');
-                })
-                .catch(error => console.error('Error:', error));
-        }
-
-        function startAIConsultation() {
-            const patientId = document.getElementById('patientId').value;
-            if (!patientId) {
-                alert('Please enter a Patient ID first.');
-                return;
-            }
-            
-            // Show loading state
-            const aiDiv = document.getElementById('aiResults');
-            const aiContent = document.getElementById('aiContent');
-            aiContent.innerHTML = `
-                <div style="text-align: center; padding: 3rem;">
-                    <div class="loading-spinner" style="width: 40px; height: 40px; margin: 0 auto;"></div>
-                    <p style="margin-top: 1.5rem; color: var(--neutral-600); font-weight: 500;">
-                        <i class="fas fa-brain" style="color: var(--primary-blue); margin-right: 0.5rem;"></i>
-                        AI is analyzing patient data and generating medical insights...
-                    </p>
-                    <p style="margin-top: 0.5rem; color: var(--neutral-500); font-size: 0.875rem;">
-                        This may take a few moments
-                    </p>
-                </div>
-            `;
-            aiDiv.classList.remove('hidden');
-            aiDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            
-            fetch(`/ai_consultation/${patientId}`)
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error(`HTTP error! status: ${response.status}`);
-                    }
-                    return response.json();
-                })
-                .then(data => {
-                    console.log('AI Consultation Response:', data);
-                    
-                    let content = '<div style="color: var(--neutral-700); line-height: 1.6;">';
-                    
-                    // Handle different response formats
-                    if (data.greeting) {
-                        content += `<div style="background: var(--neutral-50); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; border-left: 4px solid var(--primary-green);">
-                            <p style="margin: 0; font-size: 1.1rem; color: var(--neutral-700); font-weight: 500;">${data.greeting}</p>
-                        </div>`;
-                    }
-                    
-                    // Check for current_complaint (alternative field name)
-                    if (data.current_complaint) {
-                        content += `<div class="ai-section" style="background: var(--neutral-50); border-left: 4px solid var(--primary-blue);">
-                            <h4><i class="fas fa-clipboard-list"></i> Current Complaint</h4>
-                            <p style="margin: 0; color: var(--neutral-700);">${data.current_complaint}</p>
-                        </div>`;
-                    }
-                    
-                    // Primary Diagnosis
-                    if (data.primary_diagnosis) {
-                        content += `<div class="ai-section diagnosis-primary">
-                            <h4><i class="fas fa-stethoscope"></i> Primary Diagnosis</h4>
-                            <div style="background: white; padding: 1rem; border-radius: 6px; border: 1px solid var(--neutral-200);">
-                                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.75rem;">
-                                    <strong style="color: var(--primary-blue); font-size: 1.1rem;">${data.primary_diagnosis.condition}</strong>
-                                    <span class="status-indicator status-normal">${data.primary_diagnosis.confidence} confidence</span>
-                                </div>
-                                <p style="margin: 0; color: var(--neutral-600); line-height: 1.5;">${data.primary_diagnosis.reasoning}</p>
-                            </div>
-                        </div>`;
-                    }
-                    
-                    // Differential Diagnosis
-                    if (data.differential_diagnosis && data.differential_diagnosis.length > 0) {
-                        content += `<div class="ai-section diagnosis-differential">
-                            <h4><i class="fas fa-search"></i> Alternative Diagnoses</h4>`;
-                        data.differential_diagnosis.forEach(diag => {
-                            content += `
-                                <div style="background: white; padding: 1rem; border-radius: 6px; border: 1px solid var(--neutral-200); margin-bottom: 1rem;">
-                                    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
-                                        <strong style="color: var(--primary-teal);">${diag.condition}</strong>
-                                        <span class="status-indicator status-warning">${diag.confidence} confidence</span>
-                                    </div>
-                                    <p style="margin: 0; color: var(--neutral-600); font-size: 0.875rem;">${diag.reasoning}</p>
-                                </div>
-                            `;
-                        });
-                        content += '</div>';
-                    }
-                    
-                    // Recommended Tests
-                    if (data.recommended_tests && data.recommended_tests.length > 0) {
-                        content += `<div class="ai-section tests-recommended">
-                            <h4><i class="fas fa-vials"></i> Recommended Tests</h4>`;
-                        data.recommended_tests.forEach(test => {
-                            const urgencyClass = test.urgency?.toLowerCase().includes('urgent') ? 'status-critical' : 'status-warning';
-                            content += `
-                                <div style="background: white; padding: 1rem; border-radius: 6px; border: 1px solid var(--neutral-200); margin-bottom: 1rem;">
-                                    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem;">
-                                        <strong style="color: var(--primary-green);">${test.test}</strong>
-                                        <span class="status-indicator ${urgencyClass}">${test.urgency}</span>
-                                    </div>
-                                    <p style="margin: 0; color: var(--neutral-600); font-size: 0.875rem;">${test.reason}</p>
-                                </div>
-                            `;
-                        });
-                        content += '</div>';
-                    }
-                    
-                    // Treatment Plan
-                    if (data.treatment_plan && data.treatment_plan.length > 0) {
-                        content += `<div class="ai-section" style="background: rgba(138, 43, 226, 0.05); border-left: 4px solid #8b5cf6;">
-                            <h4><i class="fas fa-pills"></i> Treatment Plan</h4>
-                            <ul style="color: var(--neutral-700); padding-left: 1.5rem; margin: 0;">`;
-                        data.treatment_plan.forEach(plan => {
-                            content += `<li style="margin-bottom: 0.75rem; line-height: 1.5;">${plan}</li>`;
-                        });
-                        content += '</ul></div>';
-                    }
-                    
-                    // Immediate Precautions
-                    if (data.immediate_precautions && data.immediate_precautions.length > 0) {
-                        content += `<div class="ai-section" style="background: rgba(245, 158, 11, 0.05); border-left: 4px solid var(--warning-orange);">
-                            <h4><i class="fas fa-exclamation-triangle"></i> Immediate Precautions</h4>
-                            <ul style="color: var(--neutral-700); padding-left: 1.5rem; margin: 0;">`;
-                        data.immediate_precautions.forEach(precaution => {
-                            content += `<li style="margin-bottom: 0.75rem; line-height: 1.5; font-weight: 500;">${precaution}</li>`;
-                        });
-                        content += '</ul></div>';
-                    }
-                    
-                    // Red Flags
-                    if (data.red_flags && data.red_flags.length > 0) {
-                        content += `<div class="ai-section" style="background: rgba(239, 68, 68, 0.05); border-left: 4px solid var(--error-red);">
-                            <h4><i class="fas fa-exclamation-circle"></i> Critical Red Flags - Seek Immediate Care</h4>
-                            <ul style="color: var(--error-red); padding-left: 1.5rem; margin: 0;">`;
-                        data.red_flags.forEach(flag => {
-                            content += `<li style="margin-bottom: 0.75rem; font-weight: 600; line-height: 1.5;">${flag}</li>`;
-                        });
-                        content += '</ul></div>';
-                    }
-                    
-                    // Lifestyle Advice
-                    if (data.lifestyle_advice && data.lifestyle_advice.length > 0) {
-                        content += `<div class="ai-section" style="background: rgba(16, 185, 129, 0.05); border-left: 4px solid var(--success-green);">
-                            <h4><i class="fas fa-heart"></i> Lifestyle Recommendations</h4>
-                            <ul style="color: var(--neutral-700); padding-left: 1.5rem; margin: 0;">`;
-                        data.lifestyle_advice.forEach(advice => {
-                            content += `<li style="margin-bottom: 0.75rem; line-height: 1.5;">${advice}</li>`;
-                        });
-                        content += '</ul></div>';
-                    }
-                    
-                    // Fallback if no structured data - show all available data
-                    if (!data.primary_diagnosis && !data.recommended_tests) {
-                        if (data.raw_ai_response) {
-                            content += `<div class="ai-section" style="background: var(--neutral-50); border-left: 4px solid var(--primary-blue);">
-                                <h4><i class="fas fa-robot"></i> AI Analysis</h4>
-                                <div style="background: white; padding: 1.5rem; border-radius: 8px; color: var(--neutral-700); line-height: 1.6; border: 1px solid var(--neutral-200);">${data.raw_ai_response}</div>
-                            </div>`;
-                        } else {
-                            // Show all available data as formatted JSON
-                            content += `<div class="ai-section" style="background: var(--neutral-50); border-left: 4px solid var(--neutral-400);">
-                                <h4><i class="fas fa-code"></i> Raw AI Response (Debug)</h4>
-                                <div style="background: var(--neutral-800); padding: 1.5rem; border-radius: 8px; color: var(--neutral-100); font-family: 'Inter', monospace; white-space: pre-wrap; font-size: 0.75rem; overflow-x: auto;">${JSON.stringify(data, null, 2)}</div>
-                            </div>`;
-                        }
-                    }
-                    
-                    content += '</div>';
-                    aiContent.innerHTML = content;
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    aiContent.innerHTML = `
-                        <div style="text-align: center; padding: 3rem; background: rgba(239, 68, 68, 0.05); border-radius: 8px; border: 1px solid rgba(239, 68, 68, 0.2);">
-                            <div style="color: var(--error-red); font-size: 3rem; margin-bottom: 1rem;">
-                                <i class="fas fa-exclamation-triangle"></i>
-                            </div>
-                            <h4 style="color: var(--error-red); margin-bottom: 1rem;">AI Consultation Error</h4>
-                            <p style="color: var(--neutral-600); margin-bottom: 0.5rem;">Unable to load AI consultation at this time.</p>
-                            <p style="color: var(--neutral-500); font-size: 0.875rem;">Please try again or contact support if the issue persists.</p>
-                        </div>
-                    `;
-                });
-        }
-
-        function getClinicalInsights() {
-            const patientId = document.getElementById('patientId').value;
-            if (!patientId) return;
-            
-            // Show loading state
-            const aiDiv = document.getElementById('aiResults');
-            const aiContent = document.getElementById('aiContent');
-            aiContent.innerHTML = `
-                <div style="text-align: center; padding: 2rem;">
-                    <div style="display: inline-block; width: 40px; height: 40px; border: 3px solid rgba(138, 43, 226, 0.3); border-top: 3px solid var(--cyber-purple); border-radius: 50%; animation: rotate 1s linear infinite;"></div>
-                    <p style="margin-top: 1rem; color: var(--cyber-purple);">Generating clinical insights...</p>
-                </div>
-            `;
-            aiDiv.classList.remove('hidden');
-            
-            fetch(`/clinical_insights/${patientId}`)
-                .then(async (response) => {
-                    if (!response.ok) {
-                        let errText = '';
-                        try {
-                            const errJson = await response.json();
-                            errText = errJson.error || JSON.stringify(errJson);
-                        } catch(e) {
-                            errText = `${response.status} ${response.statusText}`;
-                        }
-                        throw new Error(errText);
-                    }
-                    return response.json();
-                })
-                .then(data => {
-                    console.log('Clinical Insights Response:', data);
-                    
-                    let content = '<div style="color: white; line-height: 1.6;">';
-                    
-                    // Display the structured AI response similar to consultation
-                    if (data.likely_diagnosis && data.likely_diagnosis.length > 0) {
-                        content += '<h4 style="color: var(--cyber-purple); margin: 1.5rem 0 1rem 0;">🔬 Clinical Analysis:</h4>';
-                        data.likely_diagnosis.forEach(diag => {
-                            content += `
-                                <div style="background: rgba(138, 43, 226, 0.1); padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem; border-left: 3px solid var(--cyber-purple);">
-                                    <strong style="color: var(--cyber-purple);">${diag.condition}</strong> 
-                                    <span style="color: var(--cyber-green); font-size: 0.9rem;">(${diag.confidence} confidence)</span>
-                                    <p style="margin: 0.5rem 0 0 0; color: rgba(255, 255, 255, 0.9);">${diag.reasoning}</p>
-                                </div>
-                            `;
-                        });
-                    }
-                    
-                    // Show other sections similar to consultation
-                    if (data.additional_tests && data.additional_tests.length > 0) {
-                        content += '<h4 style="color: var(--cyber-blue); margin: 1.5rem 0 1rem 0;">🧪 Recommended Tests:</h4>';
-                        data.additional_tests.forEach(test => {
-                            content += `<div style="background: rgba(0, 255, 255, 0.1); padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem;"><strong>${test.test_name}</strong> - ${test.purpose}</div>`;
-                        });
-                    }
-                    
-                    // Fallback display
-                    if (!data.likely_diagnosis && data.fallback_analysis) {
-                        content += `<div style="background: rgba(255, 255, 255, 0.1); padding: 1.5rem; border-radius: 1rem; color: white;">${data.fallback_analysis}</div>`;
-                    }
-                    
-                    content += '</div>';
-                    aiContent.innerHTML = content;
-                })
-                .catch(error => {
-                    console.error('Clinical insights error:', error);
-                    aiContent.innerHTML = `
-                        <div style="color: #ff4444; text-align: center; padding: 2rem;">
-                            <p>❌ Error loading clinical insights</p>
-                            <p style="font-size: 0.9rem; opacity: 0.8;">${String(error)}</p>
-                        </div>
-                    `;
-                });
-        }
-
-        // ------------------- Video Call & Scheduling Functions -------------------
-        
-        // Load video call requests
-        async function loadVideoCallRequests() {
+        async function startVideoCall(reqId) {
             try {
-                const response = await fetch('/api/get_video_call_requests');
-                
-                // Check if response is OK
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
-                
-                // Check if response is JSON
-                const contentType = response.headers.get('content-type');
-                if (!contentType || !contentType.includes('application/json')) {
-                    throw new Error('Server returned HTML instead of JSON. Make sure Flask server is running at http://127.0.0.1:5000');
-                }
-                
+                const response = await fetch(`/api/doctor/video/start/${reqId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
                 const result = await response.json();
-                
-                const listDiv = document.getElementById('videoCallRequestsList');
-                const badge = document.getElementById('notificationBadge');
-                const countSpan = document.getElementById('notificationCount');
-                
-                if (result.status === 'success' && result.requests.length > 0) {
-                    // Update notification badge
-                    if (result.unread_count > 0) {
-                        badge.style.display = 'inline-flex';
-                        countSpan.textContent = result.unread_count;
-                    } else {
-                        badge.style.display = 'none';
-                    }
-                    
-                    // Render requests
-                    const requestsHTML = result.requests.map(req => `
-                        <div style="background: ${req.read ? 'var(--neutral-50)' : 'rgba(30, 64, 175, 0.05)'}; border: 1px solid var(--neutral-200); border-radius: 8px; padding: 1rem; margin-bottom: 0.75rem; ${!req.read ? 'border-left: 4px solid var(--primary-blue);' : ''}">
-                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.75rem;">
-                                <div>
-                                    <h4 style="font-weight: 600; color: var(--neutral-900); margin-bottom: 0.25rem;">
-                                        <i class="fas fa-user" style="color: var(--primary-blue);"></i>
-                                        ${req.patient_name}
-                                    </h4>
-                                    <p style="font-size: 0.75rem; color: var(--neutral-600);">ID: ${req.patient_id}</p>
-                                </div>
-                                ${!req.read ? '<span class="status-indicator status-critical"><i class="fas fa-circle"></i> New</span>' : ''}
-                            </div>
-                            <div style="background: white; padding: 0.75rem; border-radius: 6px; margin-bottom: 0.75rem;">
-                                <div style="font-size: 0.75rem; color: var(--neutral-500); font-weight: 600; margin-bottom: 0.25rem;">REASON</div>
-                                <div style="color: var(--neutral-700);">${req.reason}</div>
-                            </div>
-                            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: var(--neutral-500); margin-bottom: 0.75rem;">
-                                <span><i class="fas fa-clock"></i> ${new Date(req.requested_at).toLocaleString()}</span>
-                                <span>Request ID: ${req.id}</span>
-                            </div>
-                            <div style="display: flex; gap: 0.5rem;">
-                                <button onclick="scheduleFromRequest('${req.patient_id}', '${req.patient_name}')" class="btn btn-primary" style="flex: 1; padding: 0.5rem 1rem; font-size: 0.875rem;">
-                                    <i class="fas fa-calendar-plus"></i>
-                                    Schedule
-                                </button>
-                                <button onclick="markRequestAsRead('${req.id}')" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.875rem;">
-                                    <i class="fas fa-check"></i>
-                                    Mark Read
-                                </button>
-                            </div>
-                        </div>
-                    `).join('');
-                    
-                    listDiv.innerHTML = requestsHTML;
+                if (result.status === 'success' && result.meeting_link) {
+                    // Open the meeting link in a new tab
+                    window.open(result.meeting_link, '_blank');
+                    // Refresh the page to show updated UI
+                    location.reload();
                 } else {
-                    badge.style.display = 'none';
-                    listDiv.innerHTML = `
-                        <div style="text-align: center; padding: 2rem; color: var(--neutral-500);">
-                            <i class="fas fa-video" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.3;"></i>
-                            <p>No pending video call requests</p>
-                        </div>
-                    `;
+                    alert('Error: ' + (result.message || 'Failed to start video call'));
                 }
-            } catch (error) {
-                console.error('Error loading video call requests:', error);
-                document.getElementById('videoCallRequestsList').innerHTML = `
-                    <div style="text-align: center; padding: 2rem; color: var(--error-red);">
-                        <i class="fas fa-exclamation-triangle"></i>
-                        <p>Error loading requests</p>
-                    </div>
-                `;
+            } catch (err) {
+                alert('Network error while starting video call.');
+                console.error(err);
             }
         }
-        
-        // Mark request as read
-        async function markRequestAsRead(requestId) {
-            try {
-                await fetch(`/api/mark_request_read/${requestId}`, { method: 'POST' });
-                loadVideoCallRequests();
-            } catch (error) {
-                console.error('Error marking request as read:', error);
-            }
-        }
-        
-        // Schedule from request
-        function scheduleFromRequest(patientId, patientName) {
-            document.getElementById('schedulePatientId').value = patientId;
-            document.getElementById('scheduleForm').scrollIntoView({ behavior: 'smooth' });
-        }
-        
-        // Handle schedule form submission
-        document.getElementById('scheduleForm').addEventListener('submit', async function(e) {
+
+        document.getElementById('prescribeForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            
-            const submitBtn = e.target.querySelector('button[type="submit"]');
-            const originalText = submitBtn.innerHTML;
-            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Scheduling...';
-            submitBtn.disabled = true;
-            
-            const formData = {
-                patient_id: document.getElementById('schedulePatientId').value,
-                patient_name: 'Patient ' + document.getElementById('schedulePatientId').value,
-                doctor_name: 'Dr. Smith',
-                appointment_date: document.getElementById('scheduleDate').value,
-                appointment_time: document.getElementById('scheduleTime').value,
-                duration: document.getElementById('scheduleDuration').value,
-                notes: document.getElementById('scheduleNotes').value
-            };
-            
+            const btn = e.target.querySelector('button[type="submit"]');
+            const originalText = btn.innerText;
+            btn.innerText = 'Sending...';
+            btn.disabled = true;
+
             try {
-                const response = await fetch('/api/schedule_appointment', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(formData)
-                });
-                
-                const result = await response.json();
-                
-                if (result.status === 'success') {
-                    alert('✅ Appointment Scheduled Successfully!\n\nAppointment ID: ' + result.appointment.id + '\nPatient will be notified.');
-                    
-                    // Reset form
-                    e.target.reset();
-                    
-                    // Reload appointments
-                    loadAllAppointments();
-                    
-                    submitBtn.innerHTML = '<i class="fas fa-check"></i> Scheduled!';
-                    submitBtn.style.background = 'linear-gradient(135deg, var(--primary-green), #047857)';
-                    
-                    setTimeout(() => {
-                        submitBtn.innerHTML = originalText;
-                        submitBtn.style.background = 'linear-gradient(135deg, var(--primary-blue), var(--primary-teal))';
-                        submitBtn.disabled = false;
-                    }, 2000);
-                } else {
-                    throw new Error(result.message);
-                }
-            } catch (error) {
-                alert('❌ Error: ' + error.message);
-                submitBtn.innerHTML = originalText;
-                submitBtn.disabled = false;
-            }
-        });
-        
-        // Load all appointments
-        async function loadAllAppointments() {
-            const listDiv = document.getElementById('allAppointmentsList');
-            listDiv.innerHTML = `
-                <div style="text-align: center; padding: 2rem; color: var(--neutral-500);">
-                    <i class="fas fa-spinner fa-spin" style="font-size: 2rem;"></i>
-                    <p>Loading appointments...</p>
-                </div>
-            `;
-            
-            try {
-                const response = await fetch('/api/get_all_appointments');
-                
-                // Check if response is OK
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
-                
-                // Check if response is JSON
-                const contentType = response.headers.get('content-type');
-                if (!contentType || !contentType.includes('application/json')) {
-                    throw new Error('Server returned HTML instead of JSON. Make sure Flask server is running.');
-                }
-                
-                const result = await response.json();
-                
-                if (result.status === 'success' && result.appointments.length > 0) {
-                    const appointmentsHTML = result.appointments.map(apt => {
-                        const statusColors = {
-                            'scheduled': 'var(--primary-blue)',
-                            'completed': 'var(--primary-green)',
-                            'cancelled': 'var(--neutral-500)'
-                        };
-                        const statusIcons = {
-                            'scheduled': 'calendar-check',
-                            'completed': 'check-circle',
-                            'cancelled': 'times-circle'
-                        };
-                        
-                        return `
-                            <div style="background: white; border: 1px solid var(--neutral-200); border-radius: 12px; padding: 1.5rem; border-left: 4px solid ${statusColors[apt.status] || 'var(--neutral-400)'};">
-                                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
-                                    <div>
-                                        <h3 style="font-family: 'Poppins', sans-serif; font-size: 1.125rem; font-weight: 600; color: var(--neutral-900); margin-bottom: 0.25rem;">
-                                            <i class="fas fa-user" style="color: var(--primary-blue);"></i>
-                                            ${apt.patient_name}
-                                        </h3>
-                                        <p style="font-size: 0.875rem; color: var(--neutral-600);">Patient ID: ${apt.patient_id} | Appointment ID: ${apt.id}</p>
-                                    </div>
-                                    <span style="padding: 0.25rem 0.75rem; background: ${statusColors[apt.status] || 'var(--neutral-400)'}; color: white; border-radius: 12px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase;">
-                                        <i class="fas fa-${statusIcons[apt.status] || 'circle'}"></i>
-                                        ${apt.status}
-                                    </span>
-                                </div>
-                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
-                                    <div>
-                                        <div style="font-size: 0.75rem; color: var(--neutral-500); font-weight: 600; margin-bottom: 0.25rem;">DATE</div>
-                                        <div style="color: var(--neutral-900); font-weight: 500;">
-                                            <i class="fas fa-calendar"></i>
-                                            ${apt.appointment_date}
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <div style="font-size: 0.75rem; color: var(--neutral-500); font-weight: 600; margin-bottom: 0.25rem;">TIME</div>
-                                        <div style="color: var(--neutral-900); font-weight: 500;">
-                                            <i class="fas fa-clock"></i>
-                                            ${apt.appointment_time}
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <div style="font-size: 0.75rem; color: var(--neutral-500); font-weight: 600; margin-bottom: 0.25rem;">DURATION</div>
-                                        <div style="color: var(--neutral-900); font-weight: 500;">
-                                            <i class="fas fa-hourglass-half"></i>
-                                            ${apt.duration} min
-                                        </div>
-                                    </div>
-                                </div>
-                                ${apt.notes ? `
-                                    <div style="background: var(--neutral-50); padding: 0.75rem; border-radius: 6px; margin-bottom: 1rem;">
-                                        <div style="font-size: 0.75rem; color: var(--neutral-500); font-weight: 600; margin-bottom: 0.25rem;">NOTES</div>
-                                        <div style="color: var(--neutral-700); font-size: 0.875rem;">${apt.notes}</div>
-                                    </div>
-                                ` : ''}
-                                ${apt.status === 'scheduled' ? `
-                                    <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
-                                        <button onclick="updateAppointmentStatus('${apt.id}', 'completed')" class="btn btn-primary" style="flex: 1; padding: 0.5rem 1rem; font-size: 0.875rem; background: linear-gradient(135deg, var(--primary-green), #047857);">
-                                            <i class="fas fa-check"></i>
-                                            Mark Complete
-                                        </button>
-                                        <button onclick="updateAppointmentStatus('${apt.id}', 'cancelled')" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.875rem;">
-                                            <i class="fas fa-times"></i>
-                                            Cancel
-                                        </button>
-                                    </div>
-                                ` : ''}
-                            </div>
-                        `;
-                    }).join('');
-                    
-                    listDiv.innerHTML = appointmentsHTML;
-                } else {
-                    listDiv.innerHTML = `
-                        <div style="text-align: center; padding: 2rem; color: var(--neutral-500);">
-                            <i class="fas fa-calendar-times" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.3;"></i>
-                            <p>No appointments scheduled</p>
-                        </div>
-                    `;
-                }
-            } catch (error) {
-                console.error('Error loading appointments:', error);
-                listDiv.innerHTML = `
-                    <div style="text-align: center; padding: 2rem; color: var(--error-red);">
-                        <i class="fas fa-exclamation-triangle"></i>
-                        <p>Error loading appointments</p>
-                    </div>
-                `;
-            }
-        }
-        
-        // Update appointment status
-        async function updateAppointmentStatus(appointmentId, newStatus) {
-            if (!confirm(`Are you sure you want to mark this appointment as ${newStatus}?`)) {
-                return;
-            }
-            
-            try {
-                const response = await fetch('/api/update_appointment_status', {
+                const response = await fetch('/api/doctor/prescribe', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        appointment_id: appointmentId,
-                        status: newStatus
+                        patient_id: document.getElementById('prescribePatientId').value,
+                        medicines: document.getElementById('prescribeMedicines').value,
+                        notes: document.getElementById('prescribeNotes').value,
+                        priority: document.getElementById('prescribePriority').value
                     })
                 });
-                
+
                 const result = await response.json();
-                
                 if (result.status === 'success') {
-                    alert('✅ Appointment status updated successfully!');
-                    loadAllAppointments();
+                    alert('Prescription sent to pharmacy successfully!');
+                    closePrescribeModal();
                 } else {
-                    throw new Error(result.message);
+                    alert('Error: ' + result.message);
                 }
-            } catch (error) {
-                alert('❌ Error: ' + error.message);
-            }
-        }
-        
-        // Auto-load video call requests on page load
-        window.addEventListener('load', function() {
-            loadVideoCallRequests();
-            // Auto-refresh every 30 seconds
-            setInterval(loadVideoCallRequests, 30000);
-            // Add initial medicine field
-            addMedicineField();
-        });
-
-        // ------------------- Prescription Functions -------------------
-        let medicineCount = 0;
-
-        function addMedicineField() {
-            medicineCount++;
-            const container = document.getElementById('medicinesContainer');
-            const medicineDiv = document.createElement('div');
-            medicineDiv.id = `medicine-${medicineCount}`;
-            medicineDiv.style.cssText = 'background: white; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; border: 1px solid var(--neutral-200);';
-            
-            medicineDiv.innerHTML = `
-                <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 0.75rem;">
-                    <h5 style="margin: 0; color: var(--neutral-900);">Medicine #${medicineCount}</h5>
-                    ${medicineCount > 1 ? `<button type="button" onclick="removeMedicine(${medicineCount})" style="background: var(--error-red); color: white; border: none; padding: 0.25rem 0.75rem; border-radius: 4px; cursor: pointer; font-size: 0.75rem;"><i class="fas fa-times"></i> Remove</button>` : ''}
-                </div>
-                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem;">
-                    <div>
-                        <label style="font-size: 0.875rem; font-weight: 600; color: var(--neutral-700); display: block; margin-bottom: 0.25rem;">Medicine Name *</label>
-                        <input type="text" class="medicine-name form-input" required placeholder="e.g., Amoxicillin" style="width: 100%;">
-                    </div>
-                    <div>
-                        <label style="font-size: 0.875rem; font-weight: 600; color: var(--neutral-700); display: block; margin-bottom: 0.25rem;">Dosage *</label>
-                        <input type="text" class="medicine-dosage form-input" required placeholder="e.g., 500mg" style="width: 100%;">
-                    </div>
-                    <div>
-                        <label style="font-size: 0.875rem; font-weight: 600; color: var(--neutral-700); display: block; margin-bottom: 0.25rem;">Frequency *</label>
-                        <input type="text" class="medicine-frequency form-input" required placeholder="e.g., 3 times daily" style="width: 100%;">
-                    </div>
-                    <div>
-                        <label style="font-size: 0.875rem; font-weight: 600; color: var(--neutral-700); display: block; margin-bottom: 0.25rem;">Duration *</label>
-                        <input type="text" class="medicine-duration form-input" required placeholder="e.g., 7 days" style="width: 100%;">
-                    </div>
-                    <div style="grid-column: 1 / -1;">
-                        <label style="font-size: 0.875rem; font-weight: 600; color: var(--neutral-700); display: block; margin-bottom: 0.25rem;">Instructions</label>
-                        <input type="text" class="medicine-instructions form-input" placeholder="e.g., Take after meals" style="width: 100%;">
-                    </div>
-                </div>
-            `;
-            
-            container.appendChild(medicineDiv);
-        }
-
-        function removeMedicine(id) {
-            const element = document.getElementById(`medicine-${id}`);
-            if (element) {
-                element.remove();
-            }
-        }
-
-        // Handle prescription form submission
-        document.getElementById('prescriptionForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
-            
-            const patientId = document.getElementById('rxPatientId').value.trim();
-            const priority = document.getElementById('rxPriority').value;
-            const notes = document.getElementById('rxNotes').value.trim();
-            
-            // Collect all medicines
-            const medicines = [];
-            const medicineContainers = document.querySelectorAll('#medicinesContainer > div');
-            
-            medicineContainers.forEach(container => {
-                const name = container.querySelector('.medicine-name').value.trim();
-                const dosage = container.querySelector('.medicine-dosage').value.trim();
-                const frequency = container.querySelector('.medicine-frequency').value.trim();
-                const duration = container.querySelector('.medicine-duration').value.trim();
-                const instructions = container.querySelector('.medicine-instructions').value.trim();
-                
-                if (name && dosage && frequency && duration) {
-                    medicines.push({
-                        name,
-                        dosage,
-                        frequency,
-                        duration,
-                        instructions
-                    });
-                }
-            });
-            
-            if (medicines.length === 0) {
-                alert('Please add at least one medicine!');
-                return;
-            }
-            
-            const submitBtn = e.target.querySelector('button[type="submit"]');
-            const originalText = submitBtn.innerHTML;
-            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
-            submitBtn.disabled = true;
-            
-            try {
-                const response = await fetch('/api/send_prescription', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        patient_id: patientId,
-                        patient_name: 'Patient ' + patientId,
-                        doctor_name: 'Dr. Smith',
-                        medicines: medicines,
-                        notes: notes,
-                        priority: priority
-                    })
-                });
-                
-                const result = await response.json();
-                
-                if (result.status === 'success') {
-                    alert(`✅ Prescription Sent to Pharmacy!\n\nPrescription ID: ${result.prescription_id}\n\nThe pharmacy will prepare the medicines and deliver them to the patient.`);
-                    
-                    // Reset form
-                    e.target.reset();
-                    document.getElementById('medicinesContainer').innerHTML = '';
-                    medicineCount = 0;
-                    addMedicineField();
-                    
-                    submitBtn.innerHTML = '<i class="fas fa-check"></i> Sent!';
-                    submitBtn.style.background = 'linear-gradient(135deg, var(--primary-green), #047857)';
-                    
-                    setTimeout(() => {
-                        submitBtn.innerHTML = originalText;
-                        submitBtn.style.background = 'linear-gradient(135deg, var(--primary-blue), var(--primary-teal))';
-                        submitBtn.disabled = false;
-                    }, 2000);
-                } else {
-                    throw new Error(result.message);
-                }
-            } catch (error) {
-                alert('❌ Error: ' + error.message);
-                submitBtn.innerHTML = originalText;
-                submitBtn.disabled = false;
+            } catch (err) {
+                alert('Network error while saving prescription.');
+                console.error(err);
+            } finally {
+                btn.innerText = originalText;
+                btn.disabled = false;
             }
         });
-
-        // Send message to pharmacy
-        async function sendPharmacyMessage() {
-            const message = prompt('Enter message to pharmacy:', '');
-            if (!message) return;
-            
-            // Ask if message is related to a prescription
-            const linkToPrescription = confirm('Is this message related to a specific prescription?\n\nClick OK to link to a prescription, or Cancel to send a general message.');
-            
-            let prescriptionId = null;
-            if (linkToPrescription) {
-                prescriptionId = prompt('Enter PRESCRIPTION ID (not Patient ID!):\n\nExamples:\n✅ RX0001\n✅ RX0002\n✅ RX0003\n\n❌ NOT: P12345 (Patient ID)', '');
-                if (!prescriptionId) {
-                    alert('❌ Prescription ID is required when linking to a prescription.');
-                    return;
-                }
-                
-                // Validate format
-                if (!prescriptionId.toUpperCase().startsWith('RX')) {
-                    const confirm = window.confirm(`⚠️ Warning: "${prescriptionId}" doesn't look like a Prescription ID.\n\nPrescription IDs start with "RX" (e.g., RX0001)\nPatient IDs start with "P" (e.g., P12345)\n\nDid you mean to enter a Prescription ID?\n\nClick OK to continue anyway, or Cancel to re-enter.`);
-                    if (!confirm) {
-                        return;
-                    }
-                }
-            }
-            
-            try {
-                const response = await fetch('/api/send_pharmacy_message', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        from_name: 'Dr. Smith',
-                        message: message,
-                        prescription_id: prescriptionId
-                    })
-                });
-                
-                const result = await response.json();
-                
-                if (result.status === 'success') {
-                    if (prescriptionId) {
-                        alert(`✅ Message sent to pharmacy and linked to ${prescriptionId}!`);
-                    } else {
-                        alert('✅ Message sent to pharmacy!');
-                    }
-                } else {
-                    alert('❌ Error: ' + result.message);
-                }
-            } catch (error) {
-                alert('❌ Error: ' + error.message);
-            }
-        }
     </script>
+
 </body>
+
 </html>

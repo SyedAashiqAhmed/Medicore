@@ -12,5 +12,18 @@
     "created_at": "2025-10-30T11:38:08.481032",
     "patient_notified": false,
     "updated_at": "2025-10-30T12:11:56.836835"
+  },
+  {
+    "id": "APT0002",
+    "patient_id": "P19",
+    "patient_name": "Patient P19",
+    "doctor_name": "Dr. Smith",
+    "appointment_date": "2026-01-03",
+    "appointment_time": "23:21",
+    "duration": "30",
+    "notes": "",
+    "status": "scheduled",
+    "created_at": "2026-01-12T19:00:44.629946",
+    "patient_notified": false
   }
 ]

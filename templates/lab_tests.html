@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab Tests - MediPilot AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #5F6FFF;
+            --primary-light: #EAEFFF;
+            --primary-dark: #4B5CD6;
+            --text-main: #1F2937;
+            --text-gray: #4B5563;
+            --border-color: #E5E7EB;
+            --white: #FFFFFF;
+            --bg-gray: #F9FAFB;
+            --success: #16A34A;
+            --success-light: #DCFCE7;
+            --warning: #D97706;
+            --warning-light: #FEF3C7;
+            --danger: #DC2626;
+            --danger-light: #FEE2E2;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gray);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        /* Top Navbar */
+        .navbar {
+            background: var(--white);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .navbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .navbar-actions a {
+            text-decoration: none;
+            color: var(--text-gray);
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .navbar-actions a:hover {
+            color: var(--primary);
+        }
+
+        .btn-logout {
+            background: var(--danger-light);
+            color: var(--danger);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 99px;
+            cursor: pointer;
+            font-weight: 500;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Hero */
+        .lab-hero {
+            background: linear-gradient(135deg, #5F6FFF, #818CF8, #A78BFA);
+            color: white;
+            border-radius: 16px;
+            padding: 3rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .lab-hero h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .lab-hero p {
+            font-size: 1.05rem;
+            opacity: 0.9;
+            max-width: 500px;
+        }
+
+        .hero-icons {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .hero-icon-item {
+            text-align: center;
+            opacity: 0.9;
+        }
+
+        .hero-icon-item i {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .hero-icon-item span {
+            font-size: 0.8rem;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            background: var(--white);
+            padding: 0.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .tab {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-gray);
+            transition: all 0.2s;
+            border: none;
+            background: none;
+            font-family: inherit;
+            font-size: 0.95rem;
+        }
+
+        .tab:hover {
+            background: var(--bg-gray);
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Category Filter */
+        .category-pills {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .category-pill {
+            padding: 0.5rem 1.25rem;
+            border-radius: 99px;
+            border: 1px solid var(--border-color);
+            background: var(--white);
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: var(--text-gray);
+            transition: all 0.2s;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .category-pill:hover, .category-pill.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Tests Grid */
+        .tests-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .test-card {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.2s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .test-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            border-color: var(--primary);
+        }
+
+        .test-card.package {
+            border-left: 4px solid var(--primary);
+        }
+
+        .test-category-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 99px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-blood { background: #FEE2E2; color: #DC2626; }
+        .badge-urine { background: #FEF3C7; color: #D97706; }
+        .badge-imaging { background: #E0E7FF; color: #4F46E5; }
+        .badge-package { background: #DCFCE7; color: #16A34A; }
+
+        .test-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 0.75rem 0 0.5rem;
+        }
+
+        .test-desc {
+            font-size: 0.85rem;
+            color: var(--text-gray);
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+
+        .test-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.8rem;
+            color: var(--text-gray);
+            margin-bottom: 1rem;
+        }
+
+        .test-meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .test-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .test-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .test-price .currency {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .btn-book {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 99px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .btn-book:hover {
+            background: var(--primary-dark);
+            transform: scale(1.02);
+        }
+
+        .home-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--success-light);
+            color: var(--success);
+            padding: 0.2rem 0.5rem;
+            border-radius: 99px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .included-tests {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-bottom: 1rem;
+        }
+
+        .included-test-pill {
+            background: var(--bg-gray);
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            color: var(--text-gray);
+            border: 1px solid var(--border-color);
+        }
+
+        /* Centers Grid */
+        .centers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .center-card {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: all 0.2s;
+        }
+
+        .center-card:hover {
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+        }
+
+        .center-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .center-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .center-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .center-address {
+            font-size: 0.85rem;
+            color: var(--text-gray);
+            margin-top: 0.25rem;
+        }
+
+        .center-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: var(--text-gray);
+            margin-bottom: 1rem;
+        }
+
+        .center-details span {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .rating {
+            color: #F59E0B;
+            font-weight: 600;
+        }
+
+        .services-list {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .service-badge {
+            background: var(--bg-gray);
+            padding: 0.25rem 0.75rem;
+            border-radius: 99px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-transform: capitalize;
+        }
+
+        /* My Bookings */
+        .bookings-list {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .booking-card {
+            background: var(--white);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.25rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .booking-info {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .booking-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 99px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+
+        /* Booking Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: var(--white);
+            border-radius: 16px;
+            width: 95%;
+            max-width: 550px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 2rem;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-gray);
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--text-gray);
+        }
+
+        .form-group select, .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-group select:focus, .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .collection-toggle {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .collection-option {
+            flex: 1;
+            padding: 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .collection-option.active {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .collection-option i {
+            font-size: 1.5rem;
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 0.85rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.2s;
+        }
+
+        .btn-submit:hover {
+            background: var(--primary-dark);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-gray);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--border-color);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .lab-hero {
+                flex-direction: column;
+                text-align: center;
+                gap: 2rem;
+            }
+
+            .tests-grid, .centers-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs {
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <a href="/" class="navbar-logo">
+            <div class="logo-icon">M</div>
+            <div>
+                <div style="font-size: 1.25rem; font-weight: 700; color: var(--text-main);">MediPilot</div>
+                <div style="font-size: 0.6rem; color: var(--primary); font-weight: 600; letter-spacing: 1px;">LAB TESTS</div>
+            </div>
+        </a>
+        <div class="navbar-actions">
+            <a href="/"><i class="fas fa-home"></i> Home</a>
+            {% if user %}
+            <a href="/patient"><i class="fas fa-user"></i> Dashboard</a>
+            <span style="font-weight: 500; color: var(--text-main);">{{ user.username }}</span>
+            <a href="{{ url_for('logout') }}" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            {% else %}
+            <a href="/login" style="background: var(--primary); color: white; padding: 0.5rem 1.25rem; border-radius: 99px; text-decoration: none; font-weight: 500;"><i class="fas fa-sign-in-alt"></i> Login</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <!-- Hero -->
+        <div class="lab-hero">
+            <div>
+                <h1><i class="fas fa-flask"></i> Lab Tests & Health Packages</h1>
+                <p>Book lab tests from trusted diagnostic centers. Get home sample collection or visit the center. Reports delivered digitally.</p>
+            </div>
+            <div class="hero-icons">
+                <div class="hero-icon-item">
+                    <i class="fas fa-home"></i>
+                    <span>Home Collection</span>
+                </div>
+                <div class="hero-icon-item">
+                    <i class="fas fa-file-medical"></i>
+                    <span>Digital Reports</span>
+                </div>
+                <div class="hero-icon-item">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>Trusted Labs</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('tests')"><i class="fas fa-vials"></i> Available Tests</button>
+            <button class="tab" onclick="switchTab('centers')"><i class="fas fa-hospital"></i> Diagnostic Centers</button>
+            <button class="tab" onclick="switchTab('bookings')"><i class="fas fa-clipboard-list"></i> My Bookings</button>
+        </div>
+
+        <!-- Tests Tab -->
+        <div id="tab-tests">
+            <div class="category-pills">
+                <button class="category-pill active" onclick="filterCategory(this, null)"><i class="fas fa-th-large"></i> All</button>
+                <button class="category-pill" onclick="filterCategory(this, 'blood')"><i class="fas fa-tint"></i> Blood Tests</button>
+                <button class="category-pill" onclick="filterCategory(this, 'urine')"><i class="fas fa-flask"></i> Urine Tests</button>
+                <button class="category-pill" onclick="filterCategory(this, 'imaging')"><i class="fas fa-x-ray"></i> Imaging / ECG</button>
+                <button class="category-pill" onclick="filterCategory(this, 'package')"><i class="fas fa-box-open"></i> Health Packages</button>
+            </div>
+            <div class="tests-grid" id="testsGrid">
+                <div style="grid-column: 1/-1; text-align: center; padding: 3rem;">
+                    <i class="fas fa-spinner fa-spin" style="font-size: 2rem; color: var(--primary);"></i>
+                    <p style="margin-top: 1rem; color: var(--text-gray);">Loading tests...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Centers Tab -->
+        <div id="tab-centers" style="display: none;">
+            <div class="centers-grid" id="centersGrid">
+                <div style="grid-column: 1/-1; text-align: center; padding: 3rem;">
+                    <i class="fas fa-spinner fa-spin" style="font-size: 2rem; color: var(--primary);"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bookings Tab -->
+        <div id="tab-bookings" style="display: none;">
+            <div class="bookings-list" id="bookingsList">
+                <div style="text-align: center; padding: 3rem;">
+                    <i class="fas fa-spinner fa-spin" style="font-size: 2rem; color: var(--primary);"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Modal -->
+    <div class="modal-overlay" id="bookingModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2><i class="fas fa-calendar-check" style="color: var(--primary);"></i> Book Lab Test</h2>
+                <button class="modal-close" onclick="closeBookingModal()">&times;</button>
+            </div>
+
+            <div style="background: var(--primary-light); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                <div style="font-weight: 600;" id="modalTestName"></div>
+                <div style="font-size: 0.85rem; color: var(--text-gray); margin-top: 0.25rem;" id="modalTestPrep"></div>
+                <div style="font-size: 1.1rem; font-weight: 700; color: var(--primary); margin-top: 0.5rem;" id="modalTestPrice"></div>
+            </div>
+
+            <input type="hidden" id="bookTestId">
+
+            <!-- Guest user fields -->
+            {% if not user %}
+            <div class="form-group">
+                <label><i class="fas fa-user"></i> Your Name *</label>
+                <input type="text" id="bookPatientName" placeholder="Enter your full name" required>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-phone"></i> Phone Number *</label>
+                <input type="tel" id="bookPatientPhone" placeholder="+91-9876543210" required>
+            </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label><i class="fas fa-hospital"></i> Select Diagnostic Center</label>
+                <select id="bookCenter"></select>
+            </div>
+
+            <div class="form-group">
+                <label><i class="fas fa-calendar"></i> Preferred Date</label>
+                <input type="date" id="bookDate" min="">
+            </div>
+
+            <div class="form-group">
+                <label><i class="fas fa-clock"></i> Preferred Time</label>
+                <input type="time" id="bookTime" value="09:00">
+            </div>
+
+            <div class="form-group">
+                <label><i class="fas fa-truck"></i> Sample Collection</label>
+                <div class="collection-toggle">
+                    <div class="collection-option active" onclick="selectCollection('center', this)">
+                        <i class="fas fa-hospital"></i>
+                        <div style="font-weight: 500;">Visit Center</div>
+                        <div style="font-size: 0.75rem; color: var(--text-gray);">Go to the lab</div>
+                    </div>
+                    <div class="collection-option" id="homeCollectionBtn" onclick="selectCollection('home', this)">
+                        <i class="fas fa-home"></i>
+                        <div style="font-weight: 500;">Home Collection</div>
+                        <div style="font-size: 0.75rem; color: var(--text-gray);">We come to you</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group" id="homeAddressGroup" style="display: none;">
+                <label><i class="fas fa-map-marker-alt"></i> Home Address</label>
+                <textarea id="bookAddress" rows="2" placeholder="Enter your full address for home sample collection"></textarea>
+            </div>
+
+            <button class="btn-submit" onclick="submitBooking()">
+                <i class="fas fa-check-circle"></i> Confirm Booking
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let allTests = [];
+        let allCenters = [];
+        let selectedCollectionType = 'center';
+
+        // Init
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set min date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('bookDate').min = today;
+            document.getElementById('bookDate').value = today;
+
+            loadTests();
+            loadCenters();
+        });
+
+        // Tab switching
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('[id^="tab-"]').forEach(t => t.style.display = 'none');
+
+            event.target.closest('.tab').classList.add('active');
+            document.getElementById(`tab-${tab}`).style.display = 'block';
+
+            if (tab === 'bookings') loadBookings();
+        }
+
+        // Category filter
+        function filterCategory(el, category) {
+            document.querySelectorAll('.category-pill').forEach(p => p.classList.remove('active'));
+            el.classList.add('active');
+            renderTests(category ? allTests.filter(t => t.category === category) : allTests);
+        }
+
+        // Load data
+        async function loadTests() {
+            try {
+                const res = await fetch('/api/lab/tests');
+                const data = await res.json();
+                allTests = data.tests || [];
+                renderTests(allTests);
+            } catch (e) {
+                console.error('Failed to load tests', e);
+            }
+        }
+
+        async function loadCenters() {
+            try {
+                const res = await fetch('/api/lab/centers');
+                const data = await res.json();
+                allCenters = data.centers || [];
+                renderCenters(allCenters);
+                populateCenterDropdown();
+            } catch (e) {
+                console.error('Failed to load centers', e);
+            }
+        }
+
+        async function loadBookings() {
+            try {
+                const res = await fetch('/api/lab/my-bookings');
+                const data = await res.json();
+                renderBookings(data.bookings || []);
+            } catch (e) {
+                console.error('Failed to load bookings', e);
+            }
+        }
+
+        // Render functions
+        function renderTests(tests) {
+            const grid = document.getElementById('testsGrid');
+
+            if (!tests.length) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1/-1;">
+                        <i class="fas fa-flask"></i>
+                        <p>No tests found in this category.</p>
+                    </div>`;
+                return;
+            }
+
+            grid.innerHTML = tests.map(test => {
+                const badges = {
+                    blood: 'badge-blood', urine: 'badge-urine',
+                    imaging: 'badge-imaging', package: 'badge-package'
+                };
+                const icons = {
+                    blood: 'fa-tint', urine: 'fa-flask',
+                    imaging: 'fa-x-ray', package: 'fa-box-open'
+                };
+
+                return `
+                    <div class="test-card ${test.category === 'package' ? 'package' : ''}">
+                        ${test.home_collection ? '<div class="home-badge"><i class="fas fa-home"></i> Home Collection</div>' : ''}
+                        <span class="test-category-badge ${badges[test.category] || 'badge-blood'}">
+                            <i class="fas ${icons[test.category] || 'fa-vial'}"></i> ${test.category}
+                        </span>
+                        <div class="test-name">${test.name}</div>
+                        <div class="test-desc">${test.description || ''}</div>
+                        ${test.tests_included && test.tests_included.length > 0 ? `
+                            <div class="included-tests">
+                                ${test.tests_included.map(t => `<span class="included-test-pill">${t}</span>`).join('')}
+                            </div>
+                        ` : ''}
+                        <div class="test-meta">
+                            <span><i class="fas fa-clock"></i> ${test.duration || 'Same day'}</span>
+                            <span><i class="fas fa-clipboard-list"></i> ${test.preparation || 'No prep needed'}</span>
+                        </div>
+                        <div class="test-footer">
+                            <div class="test-price"><span class="currency">₹</span>${test.price}</div>
+                            <button class="btn-book" onclick="openBookingModal('${test.id}')">
+                                <i class="fas fa-shopping-cart"></i> Book Now
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderCenters(centers) {
+            const grid = document.getElementById('centersGrid');
+
+            if (!centers.length) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1/-1;">
+                        <i class="fas fa-hospital"></i>
+                        <p>No diagnostic centers available.</p>
+                    </div>`;
+                return;
+            }
+
+            grid.innerHTML = centers.map(c => `
+                <div class="center-card">
+                    <div class="center-header">
+                        <div class="center-icon"><i class="fas fa-hospital"></i></div>
+                        <div>
+                            <div class="center-name">${c.name}</div>
+                            <div class="center-address"><i class="fas fa-map-marker-alt"></i> ${c.address}</div>
+                        </div>
+                    </div>
+                    <div class="center-details">
+                        <span><i class="fas fa-clock"></i> ${c.timing}</span>
+                        <span><i class="fas fa-phone"></i> ${c.phone}</span>
+                        <span class="rating"><i class="fas fa-star"></i> ${c.rating}</span>
+                        ${c.home_collection ? '<span style="color: var(--success);"><i class="fas fa-home"></i> Home Collection</span>' : ''}
+                    </div>
+                    <div class="services-list">
+                        ${(c.services || []).map(s => `<span class="service-badge">${s}</span>`).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderBookings(bookings) {
+            const list = document.getElementById('bookingsList');
+
+            if (!bookings.length) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-clipboard-list"></i>
+                        <p>No lab test bookings yet. Book your first test!</p>
+                    </div>`;
+                return;
+            }
+
+            const statusColors = {
+                booked: { bg: 'var(--primary-light)', color: 'var(--primary)' },
+                sample_collected: { bg: '#FEF3C7', color: '#D97706' },
+                processing: { bg: '#E0E7FF', color: '#4F46E5' },
+                completed: { bg: '#DCFCE7', color: '#16A34A' },
+                cancelled: { bg: '#FEE2E2', color: '#DC2626' }
+            };
+
+            const statusIcons = {
+                booked: { bg: 'var(--primary-light)', color: 'var(--primary)', icon: 'fa-calendar-check' },
+                sample_collected: { bg: '#FEF3C7', color: '#D97706', icon: 'fa-vial' },
+                processing: { bg: '#E0E7FF', color: '#4F46E5', icon: 'fa-cog fa-spin' },
+                completed: { bg: '#DCFCE7', color: '#16A34A', icon: 'fa-check-circle' },
+                cancelled: { bg: '#FEE2E2', color: '#DC2626', icon: 'fa-times-circle' }
+            };
+
+            list.innerHTML = bookings.map(b => {
+                const sc = statusColors[b.status] || statusColors.booked;
+                const si = statusIcons[b.status] || statusIcons.booked;
+                return `
+                    <div class="booking-card">
+                        <div class="booking-info">
+                            <div class="booking-icon" style="background: ${si.bg}; color: ${si.color};">
+                                <i class="fas ${si.icon}"></i>
+                            </div>
+                            <div>
+                                <div style="font-weight: 600;">${b.test_name}</div>
+                                <div style="font-size: 0.85rem; color: var(--text-gray);">
+                                    <i class="fas fa-hospital"></i> ${b.center_name}
+                                    <span style="margin: 0 0.5rem;">•</span>
+                                    <i class="fas fa-calendar"></i> ${b.booking_date} at ${b.booking_time}
+                                </div>
+                                <div style="font-size: 0.8rem; color: var(--text-gray); margin-top: 0.25rem;">
+                                    <i class="fas fa-${b.collection_type === 'home' ? 'home' : 'hospital'}"></i>
+                                    ${b.collection_type === 'home' ? 'Home Collection' : 'Visit Center'}
+                                    <span style="margin: 0 0.5rem;">•</span>
+                                    ₹${b.price}
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <span class="status-badge" style="background: ${sc.bg}; color: ${sc.color};">
+                                ${b.status.replace('_', ' ')}
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Booking Modal
+        function populateCenterDropdown() {
+            const sel = document.getElementById('bookCenter');
+            sel.innerHTML = allCenters.map(c =>
+                `<option value="${c.id}">${c.name} - ${c.address} (★${c.rating})</option>`
+            ).join('');
+        }
+
+        function openBookingModal(testId) {
+            const test = allTests.find(t => t.id === testId);
+            if (!test) return;
+
+            document.getElementById('bookTestId').value = testId;
+            document.getElementById('modalTestName').textContent = test.name;
+            document.getElementById('modalTestPrep').textContent = test.preparation || 'No preparation needed';
+            document.getElementById('modalTestPrice').textContent = `₹${test.price}`;
+
+            // Toggle home collection button
+            const homeBtn = document.getElementById('homeCollectionBtn');
+            if (!test.home_collection) {
+                homeBtn.style.opacity = '0.4';
+                homeBtn.style.pointerEvents = 'none';
+                homeBtn.querySelector('div:last-child').textContent = 'Not available';
+            } else {
+                homeBtn.style.opacity = '1';
+                homeBtn.style.pointerEvents = 'auto';
+                homeBtn.querySelector('div:last-child').textContent = 'We come to you';
+            }
+
+            selectedCollectionType = 'center';
+            document.querySelectorAll('.collection-option').forEach(o => o.classList.remove('active'));
+            document.querySelector('.collection-option').classList.add('active');
+            document.getElementById('homeAddressGroup').style.display = 'none';
+
+            document.getElementById('bookingModal').classList.add('active');
+        }
+
+        function closeBookingModal() {
+            document.getElementById('bookingModal').classList.remove('active');
+        }
+
+        function selectCollection(type, el) {
+            selectedCollectionType = type;
+            document.querySelectorAll('.collection-option').forEach(o => o.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('homeAddressGroup').style.display = type === 'home' ? 'block' : 'none';
+        }
+
+        async function submitBooking() {
+            const testId = document.getElementById('bookTestId').value;
+            const centerId = document.getElementById('bookCenter').value;
+            const date = document.getElementById('bookDate').value;
+            const time = document.getElementById('bookTime').value;
+            const homeAddress = document.getElementById('bookAddress').value;
+
+            // Get guest fields if they exist
+            const nameEl = document.getElementById('bookPatientName');
+            const phoneEl = document.getElementById('bookPatientPhone');
+            const patientName = nameEl ? nameEl.value.trim() : '';
+            const patientPhone = phoneEl ? phoneEl.value.trim() : '';
+
+            if (nameEl && !patientName) {
+                alert('Please enter your name.');
+                return;
+            }
+            if (phoneEl && !patientPhone) {
+                alert('Please enter your phone number.');
+                return;
+            }
+
+            if (!date || !time) {
+                alert('Please select date and time.');
+                return;
+            }
+
+            if (selectedCollectionType === 'home' && !homeAddress.trim()) {
+                alert('Please enter your home address for sample collection.');
+                return;
+            }
+
+            const btn = event.target;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Booking...';
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/lab/book', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        test_id: testId,
+                        center_id: centerId,
+                        date, time,
+                        collection_type: selectedCollectionType,
+                        home_address: homeAddress,
+                        patient_name: patientName,
+                        patient_phone: patientPhone
+                    })
+                });
+
+                const result = await res.json();
+                if (result.status === 'success') {
+                    alert(`✅ ${result.message}\nBooking ID: ${result.booking_id}`);
+                    closeBookingModal();
+                } else {
+                    alert('❌ ' + result.message);
+                }
+            } catch (e) {
+                alert('❌ Network error: ' + e.message);
+            } finally {
+                btn.innerHTML = '<i class="fas fa-check-circle"></i> Confirm Booking';
+                btn.disabled = false;
+            }
+        }
+    </script>
+
+</body>
+
+</html>
